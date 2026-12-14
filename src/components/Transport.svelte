@@ -1,0 +1,446 @@
+<script lang="ts">
+  import { STYLE_LIST } from '../lib/audio/styles';
+  import { parseKey, preferredTonic, mod, pitchClass } from '../lib/music/notes';
+  import { keyShift, INSTRUMENTS, type Instrument } from '../lib/music/transpose';
+  import { beatsOf, meters, type Song } from '../lib/music/song';
+  import { app, applyMixer, restartIfPlaying, saveSong, savePractice, savePrefs, togglePlay } from '../lib/state.svelte';
+
+  let { song }: { song: Song } = $props();
+
+  const barBeats = $derived(beatsOf((app.play.measure >= 0 ? meters(song)[app.play.measure] : null) ?? song.timeSig));
+
+  let sheet = $state<'' | 'tempo' | 'practice' | 'mixer'>('');
+  const toggle = (s: typeof sheet) => (sheet = sheet === s ? '' : s);
+
+  const minor = $derived(parseKey(song.key).minor);
+  const keyOptions = $derived(
+    Array.from({ length: 12 }, (_, i) => {
+      const semis = mod(i - pitchClass(parseKey(song.key).tonic), 12);
+      return { semis, label: preferredTonic(i, minor) + (minor ? 'm' : '') };
+    }),
+  );
+  const shownKey = $derived(keyShift(song.key, app.play.playing ? app.play.semis : app.transpose).key);
+
+  let saveTimer = 0;
+  function setTempo(t: number) {
+    song.tempo = Math.max(30, Math.min(400, Math.round(t)));
+    clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(() => {
+      void saveSong(song);
+      restartIfPlaying(song);
+    }, 350);
+  }
+  function setStyle(id: string) {
+    song.style = id;
+    void saveSong(song);
+    restartIfPlaying(song);
+  }
+  function setKey(semis: number) {
+    app.transpose = semis;
+    restartIfPlaying(song);
+  }
+
+  let taps: number[] = [];
+  function tap() {
+    const now = performance.now();
+    taps = [...taps.filter((t) => now - t < 2500), now];
+    if (taps.length >= 2) {
+      const gaps = taps.slice(1).map((t, i) => t - taps[i]);
+      setTempo(60000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length));
+    }
+  }
+
+  function onKey(e: KeyboardEvent) {
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePlay(song);
+    }
+  }
+</script>
+
+<svelte:window onkeydown={onKey} />
+
+<div class="transport" role="toolbar" aria-label="Playback">
+  {#if sheet === 'tempo'}
+    <div class="sheet" role="dialog" aria-label="Tempo">
+      <label class="row"
+        >Tempo <strong>{song.tempo}</strong> bpm
+        <input type="range" min="40" max="360" value={song.tempo} oninput={(e) => setTempo(+e.currentTarget.value)} aria-label="Tempo" /></label
+      >
+      <div class="row">
+        <button onclick={tap}>Tap tempo</button>
+        {#each [-10, -5, 5, 10] as d (d)}<button onclick={() => setTempo(song.tempo + d)}>{d > 0 ? '+' : ''}{d}</button>{/each}
+      </div>
+    </div>
+  {:else if sheet === 'practice'}
+    <div class="sheet" role="dialog" aria-label="Practice settings">
+      <h3>Practice</h3>
+      <div class="opts">
+        <label
+          >Choruses
+          <select bind:value={app.practice.choruses} onchange={savePractice}>
+            {#each [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24] as n (n)}<option value={n}>{n}</option>{/each}
+            <option value={0}>Endless</option>
+          </select></label
+        >
+        <label
+          >Count-in
+          <select bind:value={app.practice.countInBars} onchange={savePractice}>
+            <option value={0}>None</option><option value={1}>1 bar</option><option value={2}>2 bars</option>
+          </select></label
+        >
+        <label
+          >Tempo each chorus
+          <select bind:value={app.practice.tempoStep} onchange={savePractice}>
+            {#each [0, 2, 4, 5, 8, 10, 15, 20] as n (n)}<option value={n}>{n ? `+${n} bpm` : 'Same'}</option>{/each}
+          </select></label
+        >
+        <label
+          >Key each chorus
+          <select
+            value={app.practice.allKeys ? 'all' : String(app.practice.keyStep)}
+            onchange={(e) => {
+              const v = e.currentTarget.value;
+              app.practice.allKeys = v === 'all';
+              app.practice.keyStep = v === 'all' ? 0 : +v;
+              savePractice();
+            }}
+          >
+            <option value="0">Same key</option>
+            <option value="1">Up a half step</option>
+            <option value="11">Down a half step</option>
+            <option value="2">Up a whole step</option>
+            <option value="5">Up a fourth</option>
+            <option value="7">Up a fifth</option>
+            <option value="all">All 12 keys (cycle of 4ths)</option>
+          </select></label
+        >
+        <label class="check"
+          ><input type="checkbox" bind:checked={app.practice.loop} onchange={savePractice} /> Loop selected bars
+          <small>{app.selection ? `bars ${Math.min(app.selection.a, app.selection.b) + 1}–${Math.max(app.selection.a, app.selection.b) + 1}` : 'drag across bars to select'}</small></label
+        >
+      </div>
+      <h3>View</h3>
+      <div class="opts">
+        <label
+          >Instrument
+          <select bind:value={app.prefs.instrument} onchange={savePrefs}>
+            {#each Object.entries(INSTRUMENTS) as [k, v] (k)}<option value={k as Instrument}>{v.label}</option>{/each}
+          </select></label
+        >
+        <label
+          >Chord symbols
+          <select bind:value={app.prefs.chordStyle} onchange={savePrefs}>
+            <option value="jazz">Jazz (C△7 C−7 Cø)</option><option value="text">Text (Cmaj7 Cm7 Cm7♭5)</option>
+          </select></label
+        >
+        <label
+          >Theme
+          <select bind:value={app.prefs.theme} onchange={savePrefs}>
+            <option value="auto">Match system</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select></label
+        >
+        <label class="check"><input type="checkbox" bind:checked={app.prefs.hideMarker} onchange={savePrefs} /> Hide the playing-bar marker <small>test yourself on the form</small></label>
+      </div>
+    </div>
+  {:else if sheet === 'mixer'}
+    <div class="sheet" role="dialog" aria-label="Mixer">
+      <h3>Mixer</h3>
+      {#each ['piano', 'bass', 'drums'] as const as k (k)}
+        <div class="mix">
+          <button class="mute" class:on={app.mixer[k].mute} aria-pressed={app.mixer[k].mute} onclick={() => { app.mixer[k].mute = !app.mixer[k].mute; applyMixer(); }}>
+            {app.mixer[k].mute ? 'Muted' : 'Mute'}
+          </button>
+          <label>{k[0].toUpperCase() + k.slice(1)} <input type="range" min="0" max="1" step="0.01" bind:value={app.mixer[k].vol} oninput={applyMixer} /></label>
+        </div>
+      {/each}
+      <div class="mix">
+        <span class="mute"></span>
+        <label>Master <input type="range" min="0" max="1" step="0.01" bind:value={app.mixer.master} oninput={applyMixer} /></label>
+      </div>
+      <p class="note">{app.play.samplesReady ? 'Sampled piano and bass loaded.' : 'Piano and bass start as synth voices and switch to samples once loaded.'}</p>
+    </div>
+  {/if}
+
+  <div class="bar">
+    <button class="play" class:on={app.play.playing} onclick={() => togglePlay(song)} aria-label={app.play.playing ? 'Stop' : 'Play'}>
+      {#if app.play.playing}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" /></svg>
+      {:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>{/if}
+    </button>
+    <div class="tempo">
+      <button class="step" onclick={() => setTempo(song.tempo - 5)} aria-label="Slower">−</button>
+      <button class="val" onclick={() => toggle('tempo')} aria-expanded={sheet === 'tempo'} aria-label="Tempo {song.tempo} bpm">
+        <strong>{app.play.playing && app.play.tempo ? app.play.tempo : song.tempo}</strong><small>bpm</small>
+      </button>
+      <button class="step" onclick={() => setTempo(song.tempo + 5)} aria-label="Faster">+</button>
+    </div>
+    <label class="sel key"
+      ><span class="vh">Key</span>
+      <select value={app.transpose} onchange={(e) => setKey(+e.currentTarget.value)} aria-label="Key">
+        {#each keyOptions as o (o.semis)}<option value={o.semis}>{o.label}</option>{/each}
+      </select></label
+    >
+    <label class="sel style"
+      ><span class="vh">Style</span>
+      <select value={song.style} onchange={(e) => setStyle(e.currentTarget.value)} aria-label="Style">
+        {#each STYLE_LIST as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+      </select></label
+    >
+    <button class="icon" class:on={sheet === 'practice'} onclick={() => toggle('practice')} aria-expanded={sheet === 'practice'} aria-label="Practice and view settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+    </button>
+    <button class="icon" class:on={sheet === 'mixer'} onclick={() => toggle('mixer')} aria-expanded={sheet === 'mixer'} aria-label="Mixer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16" /><rect x="4" y="13" width="4" height="3" /><rect x="10" y="7" width="4" height="3" /><rect x="16" y="11" width="4" height="3" /></svg>
+    </button>
+  </div>
+  <div class="status" aria-live="polite">
+    {#if app.play.playing}
+      {#if app.play.countIn}Count-in…{:else}Chorus {app.play.chorus + 1}{app.practice.allKeys ? '/12' : app.practice.choruses ? `/${app.practice.choruses}` : ''} · {shownKey.replace('-', 'm')}{app.prefs.instrument !== 'C' ? ' concert' : ''}{/if}
+      <span class="beats" aria-hidden="true">{#each Array(barBeats) as _, i (i)}<i class:on={app.play.beat === i}></i>{/each}</span>
+    {:else}
+      {app.practice.loop && app.selection ? 'Loop ready · ' : ''}{app.practice.tempoStep ? `+${app.practice.tempoStep} bpm/chorus · ` : ''}{app.practice.allKeys ? 'all 12 keys · ' : app.practice.keyStep ? 'key moves each chorus · ' : ''}Space to play
+    {/if}
+  </div>
+</div>
+
+<style>
+  .transport {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+    padding: 8px 10px calc(6px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(12px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .play {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #111;
+    display: grid;
+    place-items: center;
+  }
+  .play.on {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .play svg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+  .tempo {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    flex: none;
+  }
+  .tempo button {
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    height: 42px;
+  }
+  .step {
+    width: 32px;
+    font-size: 20px;
+  }
+  .val {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    min-width: 44px;
+    padding: 0 2px;
+  }
+  .val strong {
+    font-size: 17px;
+  }
+  .val small {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .sel select {
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 0 6px;
+    font-size: 15px;
+    max-width: 100%;
+  }
+  .sel.style {
+    flex: 1;
+    min-width: 0;
+  }
+  .sel.style select {
+    width: 100%;
+  }
+  .icon {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+  }
+  .icon.on {
+    background: var(--sel);
+    border-color: var(--accent);
+  }
+  .icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .status {
+    max-width: 980px;
+    margin: 6px auto 0;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 16px;
+  }
+  .beats {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .beats i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .beats i.on {
+    background: var(--accent);
+  }
+  .sheet {
+    max-width: 980px;
+    margin: 0 auto 10px;
+    max-height: 55vh;
+    overflow: auto;
+  }
+  .sheet h3 {
+    font-size: 13px;
+    margin: 6px 0;
+    color: var(--muted);
+  }
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px 14px;
+  }
+  .opts label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .opts label.check {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .opts small {
+    color: var(--muted);
+    width: 100%;
+  }
+  .opts select {
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .row input[type='range'] {
+    flex: 1;
+    min-width: 160px;
+  }
+  .row button,
+  .mute {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .mix {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .mix label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .mix input {
+    flex: 1;
+  }
+  .mute {
+    width: 74px;
+    flex: none;
+  }
+  span.mute {
+    border-color: transparent;
+    background: none;
+  }
+  .mute.on {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+  @media (max-width: 420px) {
+    .bar {
+      gap: 6px;
+    }
+    .step {
+      width: 28px;
+    }
+    .sel.key select {
+      width: 62px;
+    }
+  }
+</style>

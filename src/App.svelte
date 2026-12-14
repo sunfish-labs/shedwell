@@ -1,89 +1,73 @@
-<script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from './assets/vite.svg'
-  import heroImg from './assets/hero.png'
-  import Counter from './lib/Counter.svelte'
+<script lang="ts">
+  import Library from './components/Library.svelte';
+  import SongView from './components/SongView.svelte';
+  import { app, boot, go } from './lib/state.svelte';
+
+  let error = $state('');
+  boot().catch((e) => (error = (e as Error).message || String(e)));
+
+  const song = $derived(app.route.view === 'song' ? app.songs.find((s) => s.id === app.route.id) : undefined);
+
+  $effect(() => {
+    const t = app.prefs.theme;
+    if (t === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+  });
+  $effect(() => {
+    document.title = song ? `${song.title} · Shedwell` : 'Shedwell';
+  });
 </script>
 
-<section id="center">
-  <div class="hero">
-    <img src={heroImg} class="base" width="170" height="179" alt="" />
-    <img src={svelteLogo} class="framework" alt="Svelte logo" />
-    <img src={viteLogo} class="vite" alt="Vite logo" />
+{#if error}
+  <div class="fatal" role="alert">
+    <h1>Shedwell could not start</h1>
+    <p>{error}</p>
+    <p>Private browsing can block local storage. Try a normal window.</p>
   </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/App.svelte</code> and save to test <code>HMR</code></p>
-  </div>
-  <Counter />
-</section>
+{:else if !app.ready}
+  <div class="loading" aria-busy="true">Loading…</div>
+{:else if app.route.view === 'song'}
+  {#if song}
+    {#key song.id}<SongView {song} />{/key}
+  {:else}
+    <div class="loading">
+      <p>That chart is not in your library.</p>
+      <button onclick={() => go()}>Back to library</button>
+    </div>
+  {/if}
+{:else}
+  <Library />
+{/if}
 
-<div class="ticks"></div>
+<div class="toast" role="status" aria-live="polite">{#if app.toast}<span>{app.toast}</span>{/if}</div>
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#documentation-icon"></use>
-    </svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-          <img class="logo" src={viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
-          <img class="button-icon" src={svelteLogo} alt="" />
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#social-icon"></use>
-    </svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li>
-        <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#github-icon"></use>
-          </svg>
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#discord-icon"></use>
-          </svg>
-          Discord
-        </a>
-      </li>
-      <li>
-        <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#x-icon"></use>
-          </svg>
-          X.com
-        </a>
-      </li>
-      <li>
-        <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#bluesky-icon"></use>
-          </svg>
-          Bluesky
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<div class="ticks"></div>
-<section id="spacer"></section>
+<style>
+  .loading,
+  .fatal {
+    min-height: 60dvh;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+  }
+  .toast {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(150px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 60;
+  }
+  .toast span {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    max-width: 90vw;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+</style>

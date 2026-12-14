@@ -11,6 +11,12 @@ const BASS_SAMPLES: [string, number][] = [
   ['E1', 28], ['G1', 31], ['Bb1', 34], ['Db2', 37], ['E2', 40], ['G2', 43], ['Bb2', 46], ['Db3', 49], ['E3', 52], ['G3', 55],
 ];
 
+/** Every sample file, for cache warming. */
+export const sampleUrls = () => [
+  ...PIANO_SAMPLES.map(([n]) => `${import.meta.env.BASE_URL}samples/piano/${n}.mp3`),
+  ...BASS_SAMPLES.map(([n]) => `${import.meta.env.BASE_URL}samples/bass/${n}.mp3`),
+];
+
 class Sampler {
   buffers = new Map<number, AudioBuffer>();
   loading: Promise<void> | null = null;
@@ -240,9 +246,10 @@ export class AudioEngine {
   }
 
   /** Audition a chord or note right now (editor / chord help). */
-  preview(notes: number[], inst: 'piano' | 'bass' = 'piano'): void {
+  preview(notes: number[], spacing = 0.012): void {
     const t = this.ctx.currentTime + 0.02;
-    notes.forEach((n, i) => this.play({ t: 0, inst, note: n, vel: 0.6, dur: 1.4 }, t + i * 0.012, 1));
+    const dur = spacing > 0.05 ? spacing * 1.1 : 1.4;
+    notes.forEach((n, i) => this.play({ t: 0, inst: 'piano', note: n, vel: 0.6, dur }, t + i * spacing, 1));
   }
 
   stopAll(): void {
