@@ -7,7 +7,9 @@ import { beatsOf, unroll, type Song } from '../music/song';
 import { transposeSong } from '../music/transpose';
 import { arrangeChorus, countIn, newState, type ArrangeState, type NoteEvent } from './arranger';
 import type { AudioEngine } from './engine';
-import { getStyle } from './styles';
+import { getStyle, swingAt } from './styles';
+import { soloLine, type SoloLine, type Stage, type StepId } from '../solo/lines';
+import { learner } from '../solo/learners';
 
 export const LOOKAHEAD = 0.12; // seconds scheduled ahead of the audio clock
 export const TICK_MS = 25;
@@ -24,6 +26,29 @@ export interface PlaySettings {
   allKeys: boolean; // cycle all 12 keys in fourths (12 choruses)
   transpose: number; // sounding transposition of the chart for chorus 1
   swingAdjust?: number; // swing feel offset (negative = straighter)
+  solo?: SoloSettings | null;
+}
+
+export interface SoloSettings {
+  step: StepId;
+  stage: Stage;
+  callResponse: boolean;
+  learner: string;
+  seed: number;
+  dropBass: boolean; // the learner plays bass: the band's bass sits out
+}
+
+/** The practice line for one chorus, in the sounding key (pure; the view and the scorer use the same one). */
+export function soloLineFor(song: Song, s: PlaySettings, i: number): SoloLine | null {
+  if (!s.solo) return null;
+  const total = totalChoruses(s);
+  const info = chorusInfo(s, i);
+  return soloLine(transposeSong(song, info.semis), chorusOrder(song, s, i, total), {
+    step: s.solo.step,
+    learner: s.solo.learner,
+    seed: s.solo.seed + i,
+    callResponse: s.solo.callResponse,
+  });
 }
 
 export interface Marker {
@@ -33,6 +58,7 @@ export interface Marker {
   semis: number; // transposition of this chorus relative to the chart
   tempo: number;
   beats: number;
+  bar: number; // index into the chorus bars (-1 during count-in)
 }
 
 interface Scheduled {
@@ -99,6 +125,7 @@ export class Player {
     this.stop();
     await this.engine.unlock();
     void this.engine.loadSamples();
+    if (settings.solo) void this.engine.loadLead(learner(settings.solo.learner).lead);
     this.song = song;
     this.settings = settings;
     this.queue = [];
@@ -113,7 +140,7 @@ export class Player {
       const beats = beatsOf(song.measures[settings.startMeasure]?.timeSig ?? song.timeSig);
       const spb = 60 / first.tempo;
       for (let b = 0; b < settings.countInBars; b++)
-        this.markers.push({ time: t + b * beats * spb, measure: -1, chorus: 0, semis: first.semis, tempo: first.tempo, beats });
+        this.markers.push({ time: t + b * beats * spb, measure: -1, chorus: 0, semis: first.semis, tempo: first.tempo, beats, bar: -1 });
       for (const ev of countIn(settings.countInBars, beats)) this.queue.push({ time: t + ev.t * spb, ev, spb });
       t += settings.countInBars * beats * spb;
     }
@@ -141,9 +168,25 @@ export class Player {
     );
     const spb = 60 / info.tempo;
     const t0 = this.nextChorusTime;
-    for (const ev of arr.events) this.queue.push({ time: t0 + ev.t * spb, ev, spb });
-    for (const bar of arr.bars)
-      this.markers.push({ time: t0 + bar.t * spb, measure: bar.measure, chorus: this.chorusIdx, semis: info.semis, tempo: info.tempo, beats: bar.beats });
+    let events = arr.events;
+    if (s.solo) {
+      if (s.solo.dropBass) events = events.filter((e) => e.inst !== 'bass');
+      if (s.solo.stage === 'hear' || s.solo.callResponse) {
+        const line = soloLineFor(song, s, this.chorusIdx)!;
+        const sw = swingAt(style, info.tempo, s.swingAdjust);
+        const swing = (t: number) => (style.feel === 'swing' && Math.abs(t - Math.floor(t) - 0.5) < 0.01 ? Math.floor(t) + sw : t);
+        const lead = learner(s.solo.learner).lead;
+        for (const n of line.notes) {
+          const a = swing(n.t);
+          events = [...events, { t: a, inst: 'lead', note: n.midi, vel: 0.78, dur: (swing(n.t + n.dur) - a) * 0.9, lead }];
+        }
+        events.sort((x, y) => x.t - y.t);
+      }
+    }
+    for (const ev of events) this.queue.push({ time: t0 + ev.t * spb, ev, spb });
+    arr.bars.forEach((bar, bi) =>
+      this.markers.push({ time: t0 + bar.t * spb, measure: bar.measure, chorus: this.chorusIdx, semis: info.semis, tempo: info.tempo, beats: bar.beats, bar: bi }),
+    );
     this.nextChorusTime = t0 + arr.length * spb;
     this.chorusIdx++;
     return true;

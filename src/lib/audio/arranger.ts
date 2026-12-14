@@ -8,7 +8,7 @@ import { NC, resolveSlots, type Song } from '../music/song';
 import { voiceLead } from '../music/voicing';
 import { swingAt, type DrumPattern, type StyleDef, type Weighted } from './styles';
 
-export type Inst = 'piano' | 'bass' | 'drums';
+export type Inst = 'piano' | 'bass' | 'drums' | 'lead';
 export type DrumVoice = 'ride' | 'hhFoot' | 'hhClosed' | 'hhOpen' | 'kick' | 'snare' | 'rim' | 'brush' | 'brushTap' | 'tom' | 'crash' | 'shaker' | 'stick';
 
 export interface NoteEvent {
@@ -18,6 +18,7 @@ export interface NoteEvent {
   vel: number; // 0..1
   dur: number; // beats
   voice?: DrumVoice;
+  lead?: 'sax' | 'bass'; // demo voice for solo lines
 }
 
 export interface BarMarker {

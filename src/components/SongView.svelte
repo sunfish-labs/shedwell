@@ -1,9 +1,11 @@
 <script lang="ts">
   import Chart from './Chart.svelte';
   import ChordHelp from './ChordHelp.svelte';
+  import SoloPanel from './SoloPanel.svelte';
   import Transport from './Transport.svelte';
   import Editor from './Editor.svelte';
-  import { app, go, playSettings, removeSong, saveSong, savePlaylist, stop, toast } from '../lib/state.svelte';
+  import { app, go, playSettings, removeSong, restartIfPlaying, saveSong, savePlaylist, stop, toast } from '../lib/state.svelte';
+  import { learner } from '../lib/solo/learners';
   import { forInstrument, keyShift, transposeSong, INSTRUMENTS } from '../lib/music/transpose';
   import { resolveSlots, uid, type Song } from '../lib/music/song';
   import { getStyle } from '../lib/audio/styles';
@@ -75,6 +77,16 @@
     }
   }
 
+  const soloShown = $derived(app.solo.on && !editing);
+  function toggleSolo() {
+    app.solo.on = !app.solo.on;
+    if (app.solo.on) {
+      // show the chart in the soloist's transposition
+      app.prefs.instrument = learner(app.solo.learner).inst;
+    } else app.solo.lesson = '';
+    restartIfPlaying(song);
+  }
+
   function toggleEdit() {
     editing = !editing;
     stop();
@@ -137,6 +149,7 @@
         {#if editing}<span class="inst">editing in concert {song.key.replace('-', 'm')}</span>{/if}
       </p>
     </div>
+    {#if !editing}<button class="solo-btn" class:on={app.solo.on} onclick={toggleSolo} aria-pressed={app.solo.on}>Solo</button>{/if}
     <button class="edit" class:on={editing} onclick={toggleEdit} aria-pressed={editing}>{editing ? 'Done' : 'Edit'}</button>
     <div class="menuwrap">
       <button class="more" onclick={() => (menu = !menu)} aria-expanded={menu} aria-haspopup="menu" aria-label="More actions">⋯</button>
@@ -155,9 +168,13 @@
     </div>
   </header>
 
-  <main class:split={!editing && helpSyms.length > 0} style:--help-h="{helpSyms.length ? helpH : 0}px" style:--transport-h="{transportH}px">
+  <main class:split={soloShown || (!editing && helpSyms.length > 0)} style:--help-h="{soloShown || helpSyms.length ? helpH : 0}px" style:--transport-h="{transportH}px">
     <Chart song={shown} active={app.prefs.hideMarker ? -1 : app.play.measure} selection={app.selection} chordStyle={app.prefs.chordStyle} {onselect} />
-    {#if !editing && helpSyms.length}
+    {#if soloShown}
+      <aside class="help solo" bind:clientHeight={helpH} aria-label="Solo practice">
+        <SoloPanel {song} onclose={toggleSolo} />
+      </aside>
+    {:else if !editing && helpSyms.length}
       <aside class="help" bind:clientHeight={helpH} aria-label="Chord help">
         {#key helpSyms.join('|')}
           <ChordHelp syms={helpSyms} next={nextSym} chordStyle={app.prefs.chordStyle} onclose={closeHelp} />
@@ -283,6 +300,16 @@
     padding: 0;
     font-size: 24px;
     line-height: 1;
+  }
+  .solo-btn.on {
+    background: var(--sel);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  @media (max-width: 899px) {
+    .help.solo {
+      max-height: min(62dvh, 600px);
+    }
   }
   .edit.on {
     background: var(--accent);

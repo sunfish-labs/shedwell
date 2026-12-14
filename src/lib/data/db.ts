@@ -16,6 +16,7 @@ export interface PracticeSession {
   seconds: number;
   maxTempo: number;
   keys: string[];
+  solo?: { step: string; lesson?: string; hitRate: number | null; toneRate: number | null; timingMs: number | null; cents: number | null; passed?: boolean | null };
 }
 
 interface ShedDB extends DBSchema {

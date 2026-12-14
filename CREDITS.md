@@ -27,6 +27,11 @@ files. The same credits are shown inside the app (library → *About Shedwell*),
 - Used: 10 notes, E1 to G3 every minor third. **Unmodified**; pitch-shifted at playback time.
 - Files: `public/samples/bass/*.mp3`
 
+### Solo line: FluidR3_GM "Tenor Sax"
+- Same SoundFont (Frank Wen, **MIT**, notice below) and same MP3 rendering (midi-js-soundfonts, **CC BY 3.0 US**) as the bass.
+- Used: 14 notes, A♭2 to B5 every minor third. **Unmodified** (byte-identical to the project's published files); pitch-shifted at playback time.
+- Files: `public/samples/sax/*.mp3`
+
 FluidR3_GM license notice:
 
 ```

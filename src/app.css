@@ -15,6 +15,7 @@
   --sec-bg: #1d1d1f;
   --sec-fg: #f6f3ec;
   --danger: #c0352b;
+  --ok: #23824a;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -32,6 +33,7 @@
     --sec-bg: #eef0f4;
     --sec-fg: #121826;
     --danger: #ff6b5e;
+    --ok: #4cc27b;
     color-scheme: dark;
   }
 }
@@ -49,6 +51,7 @@
   --sec-bg: #eef0f4;
   --sec-fg: #121826;
   --danger: #ff6b5e;
+  --ok: #4cc27b;
   color-scheme: dark;
 }
 

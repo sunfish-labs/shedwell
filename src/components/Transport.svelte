@@ -10,6 +10,7 @@
   const barBeats = $derived(beatsOf((app.play.measure >= 0 ? meters(song)[app.play.measure] : null) ?? song.timeSig));
 
   let sheet = $state<'' | 'tempo' | 'practice' | 'mixer'>('');
+  const channels = $derived((app.solo.on ? ['piano', 'bass', 'drums', 'lead'] : ['piano', 'bass', 'drums']) as ('piano' | 'bass' | 'drums' | 'lead')[]);
   const toggle = (s: typeof sheet) => (sheet = sheet === s ? '' : s);
 
   const minor = $derived(parseKey(song.key).minor);
@@ -170,12 +171,12 @@
   {:else if sheet === 'mixer'}
     <div class="sheet" role="dialog" aria-label="Mixer">
       <h3>Mixer</h3>
-      {#each ['piano', 'bass', 'drums'] as const as k (k)}
+      {#each channels as k (k)}
         <div class="mix">
           <button class="mute" class:on={app.mixer[k].mute} aria-pressed={app.mixer[k].mute} onclick={() => { app.mixer[k].mute = !app.mixer[k].mute; applyMixer(); }}>
             {app.mixer[k].mute ? 'Muted' : 'Mute'}
           </button>
-          <label>{k[0].toUpperCase() + k.slice(1)} <input type="range" min="0" max="1" step="0.01" bind:value={app.mixer[k].vol} oninput={applyMixer} /></label>
+          <label>{k === 'lead' ? 'Solo line' : k[0].toUpperCase() + k.slice(1)} <input type="range" min="0" max="1" step="0.01" bind:value={app.mixer[k].vol} oninput={applyMixer} /></label>
         </div>
       {/each}
       <div class="mix">

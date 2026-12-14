@@ -50,6 +50,16 @@ export const SOUND_CREDITS: Credit[] = [
     note: 'Files unmodified; pitch-shifted while playing.',
   },
   {
+    what: 'Solo line (sax)',
+    work: 'FluidR3_GM SoundFont, “Tenor Sax”',
+    author: 'Frank Wen (SoundFont); MP3 rendering by the midi-js-soundfonts project (gleitz)',
+    license: 'SoundFont: MIT (notice below). MP3 rendering: CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/us/',
+    source: 'midi-js-soundfonts (14 MP3 notes, A♭2–B5)',
+    sourceUrl: 'https://github.com/gleitz/midi-js-soundfonts',
+    note: 'Files unmodified; pitch-shifted while playing. Bass players hear their lines on the bass above.',
+  },
+  {
     what: 'Drums',
     work: 'Virtuosity Drums (jazz kit played with sticks; drummer Austin McMahon)',
     author: 'Versilian Studios and Karoryfer Samples',

@@ -8,6 +8,10 @@ const PIANO_SAMPLES: [string, number][] = [
   ['C2', 36], ['Ds2', 39], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57],
   ['C4', 60], ['Ds4', 63], ['Fs4', 66], ['A4', 69], ['C5', 72], ['Ds5', 75], ['Fs5', 78], ['A5', 81], ['C6', 84],
 ];
+// FluidR3_GM tenor sax, every minor third; plays the practice lines in the solo area
+const SAX_SAMPLES: [string, number][] = [
+  ['Ab2', 44], ['B2', 47], ['D3', 50], ['F3', 53], ['Ab3', 56], ['B3', 59], ['D4', 62], ['F4', 65], ['Ab4', 68], ['B4', 71], ['D5', 74], ['F5', 77], ['Ab5', 80], ['B5', 83],
+];
 const BASS_SAMPLES: [string, number][] = [
   ['E1', 28], ['G1', 31], ['Bb1', 34], ['Db2', 37], ['E2', 40], ['G2', 43], ['Bb2', 46], ['Db3', 49], ['E3', 52], ['G3', 55],
 ];
@@ -27,14 +31,14 @@ class Sampler {
     private out: AudioNode,
     private dir: string,
     private list: [string, number][],
-    private kind: 'piano' | 'bass',
+    private kind: 'piano' | 'bass' | 'lead',
   ) {}
 
   load(): Promise<void> {
     if (this.loading) return this.loading;
     const base = import.meta.env.BASE_URL + 'samples/' + this.dir + '/';
     // Load the middle of the range first so the common notes switch to samples soonest.
-    const mid = this.kind === 'piano' ? 60 : 40;
+    const mid = this.kind === 'piano' ? 60 : this.kind === 'lead' ? 62 : 40;
     const order = [...this.list].sort((a, b) => Math.abs(a[1] - mid) - Math.abs(b[1] - mid));
     this.loading = Promise.all(
       order.map(async ([name, midi]) => {
@@ -61,9 +65,9 @@ class Sampler {
     for (const m of this.buffers.keys()) if (best < 0 || Math.abs(m - note) < Math.abs(best - note)) best = m;
     const g = ctx.createGain();
     g.connect(this.out);
-    const release = this.kind === 'piano' ? 0.18 : 0.06;
+    const release = this.kind === 'piano' ? 0.18 : this.kind === 'lead' ? 0.07 : 0.06;
     const end = time + Math.max(0.05, dur);
-    const amp = Math.pow(vel, 1.6) * (this.kind === 'piano' ? 0.55 : 0.9);
+    const amp = Math.pow(vel, 1.6) * (this.kind === 'piano' ? 0.55 : this.kind === 'lead' ? 1.1 : 0.9);
     if (best >= 0 && Math.abs(best - note) <= 4) {
       const src = ctx.createBufferSource();
       src.buffer = this.buffers.get(best)!;
@@ -102,11 +106,15 @@ class Sampler {
       add('triangle', 1, 0.6, -4);
       add('sine', 2, 0.25, 3);
       add('sine', 1, 0.5);
+    } else if (this.kind === 'lead') {
+      lpf.frequency.value = Math.min(4000, f * 5);
+      add('sawtooth', 1, 0.35, -3);
+      add('triangle', 1, 0.5, 3);
     } else {
       add('triangle', 1, 0.8);
       add('sine', 1, 0.7);
     }
-    const decay = this.kind === 'piano' ? 0.9 : 0.5;
+    const decay = this.kind === 'piano' ? 0.9 : this.kind === 'lead' ? 3 : 0.5;
     g.gain.setValueAtTime(0, time);
     g.gain.linearRampToValueAtTime(amp * 0.8, time + 0.006);
     g.gain.setTargetAtTime(amp * 0.25, time + 0.006, decay);
@@ -145,10 +153,12 @@ export class AudioEngine {
   ctx: AudioContext;
   master: GainNode;
   bus: Record<Inst, GainNode>;
-  private muted: Record<Inst, boolean> = { piano: false, bass: false, drums: false };
-  private volume: Record<MixerChannel, number> = { piano: 0.8, bass: 0.9, drums: 0.75, master: 0.9 };
+  private muted: Record<Inst, boolean> = { piano: false, bass: false, drums: false, lead: false };
+  private volume: Record<MixerChannel, number> = { piano: 0.8, bass: 0.9, drums: 0.75, lead: 0.8, master: 0.9 };
   private piano: Sampler;
   private bass: Sampler;
+  private sax: Sampler;
+  private leadBass: Sampler;
   private kit: Record<DrumVoice, AudioBuffer>; // synth fallback
   private drums: DrumSampler;
   private drumPan = new Map<DrumVoice, AudioNode>();
@@ -177,9 +187,11 @@ export class AudioEngine {
       g.connect(s).connect(reverb);
       return g;
     };
-    this.bus = { piano: mk(0.5), bass: mk(0.08), drums: mk(0.25) };
+    this.bus = { piano: mk(0.5), bass: mk(0.08), drums: mk(0.25), lead: mk(0.3) };
     this.piano = new Sampler(ctx, this.bus.piano, 'piano', PIANO_SAMPLES, 'piano');
     this.bass = new Sampler(ctx, this.bus.bass, 'bass', BASS_SAMPLES, 'bass');
+    this.sax = new Sampler(ctx, this.bus.lead, 'sax', SAX_SAMPLES, 'lead');
+    this.leadBass = new Sampler(ctx, this.bus.lead, 'bass', BASS_SAMPLES, 'bass');
     this.kit = renderKit(ctx);
     this.drums = new DrumSampler(ctx, import.meta.env.BASE_URL);
     for (const [v, p] of Object.entries(DRUM_PAN)) {
@@ -225,6 +237,11 @@ export class AudioEngine {
     return Promise.all([this.bass.load(), this.piano.load(), this.drums.load()]).then(() => undefined);
   }
 
+  /** The demo voice for solo lines loads only when the solo area is used. */
+  loadLead(kind: 'sax' | 'bass'): Promise<void> {
+    return (kind === 'sax' ? this.sax : this.leadBass).load();
+  }
+
   get samplesReady(): boolean {
     return this.piano.ready && this.bass.ready && this.drums.ready;
   }
@@ -248,7 +265,8 @@ export class AudioEngine {
         src.stop(time + dur * 1.2);
       }
       nodes = [src];
-    } else nodes = (ev.inst === 'piano' ? this.piano : this.bass).play(ev.note, ev.vel, time, dur);
+    } else if (ev.inst === 'lead') nodes = (ev.lead === 'bass' ? this.leadBass : this.sax).play(ev.note, ev.vel, time, dur);
+    else nodes = (ev.inst === 'piano' ? this.piano : this.bass).play(ev.note, ev.vel, time, dur);
     for (const n of nodes) {
       this.active.add(n);
       n.onended = () => this.active.delete(n);
@@ -284,7 +302,7 @@ export class AudioEngine {
   }
   private applyMixer() {
     const t = this.ctx.currentTime;
-    for (const k of ['piano', 'bass', 'drums'] as Inst[]) this.bus[k].gain.setTargetAtTime(this.muted[k] ? 0 : this.volume[k], t, 0.02);
+    for (const k of ['piano', 'bass', 'drums', 'lead'] as Inst[]) this.bus[k].gain.setTargetAtTime(this.muted[k] ? 0 : this.volume[k], t, 0.02);
     this.master.gain.setTargetAtTime(this.volume.master, t, 0.02);
   }
 

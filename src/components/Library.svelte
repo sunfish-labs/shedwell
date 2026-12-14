@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LESSONS } from '../lib/solo/course';
   import { app, go, reloadAll, removePlaylist, savePlaylist, savePrefs, saveSong, toast } from '../lib/state.svelte';
   import { getStyle } from '../lib/audio/styles';
   import { importIreal, exportIreal } from '../lib/music/ireal';
@@ -156,6 +157,7 @@
     app.prefs[k] = v;
     void savePrefs();
   }
+  const soloDone = $derived(LESSONS.filter((l) => app.progress[l.id]?.done).length);
 </script>
 
 <div class="lib">
@@ -198,6 +200,11 @@
         <p class="fine">Your charts and practice history live only on this device. Export a backup now and then. <a href="#/about">About, credits &amp; licenses</a></p>
       </section>
     {/if}
+
+    <a class="learncard" href="#/learn">
+      <strong>Learn to solo</strong>
+      <span>{soloDone ? `${soloDone} of ${LESSONS.length} lessons done · continue` : 'Seven steps from roots to your own solo, with feedback from the microphone'} ›</span>
+    </a>
 
     <section class="stats" aria-label="Practice this week">
       <div><strong>{minutesThisWeek}</strong><span>minutes this week</span></div>
@@ -377,6 +384,22 @@
   }
   .fine a {
     color: inherit;
+  }
+  .learncard {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 12px 0 4px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--accent);
+    background: var(--sel);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .learncard span {
+    color: var(--muted);
+    font-size: 13px;
   }
   .stats {
     display: grid;

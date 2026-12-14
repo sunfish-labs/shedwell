@@ -1,5 +1,6 @@
 <script lang="ts">
   import About from './components/About.svelte';
+  import Learn from './components/Learn.svelte';
   import Library from './components/Library.svelte';
   import SongView from './components/SongView.svelte';
   import { app, boot, go } from './lib/state.svelte';
@@ -38,6 +39,8 @@
   {/if}
 {:else if app.route.view === 'about'}
   <About />
+{:else if app.route.view === 'learn'}
+  <Learn />
 {:else}
   <Library />
 {/if}

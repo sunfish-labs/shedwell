@@ -19,6 +19,12 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
 - **Practice tools.** Tempo, tap tempo, count-in, choruses (or endless), loop a selection, +bpm per chorus,
   key change per chorus or all 12 keys, swing feel (straight to hard triplet), mixer with mute and volume,
   hideable marker, Media Session controls, and the screen stays awake while playing.
+- **Learn to solo.** Line generator for 7 steps across 10 instruments (range, spelling, written parts and
+  consonance unit-tested), sax (or bass) lead voice with swing, call and response, treble/bass clef staff with
+  beams, accidentals, rests and live note colouring, a 5-unit course with pass rules and saved progress.
+  Microphone: YIN pitch detection and note segmentation are unit-tested (including a 41 Hz bass E and a weak
+  fundamental); end to end in headless Chrome, a synthetic horn playing concert F was read as written G for tenor,
+  mapped to the right bars, scored (3 of 5 roots) and summarised when playback stopped.
 - **Chord help.** Piano and guitar diagrams and context-aware scale suggestions with audition buttons.
 - **Library.** 28 original charts, 2 playlists, search, tags, playlists you can make and reorder,
   per-chart practice stats, backup export/restore (validated on import).
@@ -26,10 +32,16 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   2,200 real shared charts kept outside the repo. Every seed chart round-trips unchanged. Export is also
   available as MIDI (3 tracks) and MusicXML. On the live site, both downloads were checked and a chart
   was exported to an HTML link and re-imported.
-- **Tests.** 118 unit tests (parser, transposer, irealb round trip, voice leading, arranger, scheduler timing,
+- **Tests.** 149 unit tests (solo lines, pitch detection and scoring, parser, transposer, irealb round trip, voice leading, arranger, scheduler timing,
   exports, seed data). Type-check is clean.
 
 ## What's rough or unverified
+
+- **Solo mic feedback has not met a real horn or room.** Thresholds (clarity 0.75, noise gate, 2-frame note
+  confirmation) come from synthetic tests. Timing reads late until **Calibrate timing** is run, since browser
+  input/output latency estimates are rough. Without headphones the mic also hears the band.
+- **Solo lines are generated, not composed.** The 23 licks are original; the rest follows rules. A player should
+  review the lines by ear, especially enclosure spellings in sharp keys.
 
 - **Nobody has listened to it yet.** Everything was checked by tests and headless browsers, not by ear.
   The recorded kit was level-matched to the synth kit
