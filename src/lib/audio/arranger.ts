@@ -314,7 +314,7 @@ export function arrangeChorus(input: ArrangeInput, state: ArrangeState): Arrange
   const dr = style.drums;
   const styleBeats = parseInt(style.meter, 10) || 4;
   let groove: DrumPattern | null = null;
-  const charVel = (ch: string): number => (ch === 'X' ? 1 : ch === 'x' ? 0.76 : ch === 'o' ? 0.42 : ch === '?' ? (r() < 0.3 ? 0.45 : 0) : 0);
+  const charVel = (ch: string): number => (ch === 'X' ? 1 : ch === 'x' ? 0.76 : ch === 'o' ? 0.42 : ch === 'f' ? 0.14 : ch === '?' ? (r() < 0.3 ? 0.45 : 0) : 0);
   bars.forEach((bar, b) => {
     const nextBar = bars[b + 1];
     const m = input.song.measures[bar.measure];

@@ -24,10 +24,10 @@
   "drums": {
     "grid": 12,
     "grooves": [
-      { "w": 4, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "..........?.", "kick": "o.....o....." },
-      { "w": 2, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": ".....?..o...", "kick": "o.....o....." },
-      { "w": 2, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "..?........o", "kick": "o.....o....?" },
-      { "w": 1, "ride": "x..x.xx..xxx", "hhFoot": "...x.....x..", "snare": "........?...", "kick": "o.....o....." }
+      { "w": 4, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "..........?.", "kick": "f..f..f..f.." },
+      { "w": 2, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": ".....?..o...", "kick": "f..f..f..f.." },
+      { "w": 2, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "..?........o", "kick": "f..f..f..f.?" },
+      { "w": 1, "ride": "x..x.xx..xxx", "hhFoot": "...x.....x..", "snare": "........?...", "kick": "f..f..f..f.." }
     ],
     "fills": [
       { "w": 2, "ride": "x..x.xx.....", "hhFoot": "...x........", "snare": "......x..x.X", "kick": "o..........." },

@@ -62,7 +62,7 @@ Project layout:
 
 Drop a JSON file in `src/lib/audio/styles/` (copy an existing one). It is picked up automatically at build time.
 Fields: `bass.mode` (`walk`, `two`, `pattern`), piano rhythm `patterns` (beat offsets, durations, velocities,
-anticipations), and drum `grooves`/`fills` as step strings (`X` accent, `x` normal, `o` ghost, `?` maybe, `.` rest).
+anticipations), and drum `grooves`/`fills` as step strings (`X` accent, `x` normal, `o` ghost, `f` feathered, barely audible, `?` maybe, `.` rest).
 
 ## Deploy
 

@@ -26,7 +26,12 @@
   const shown = $derived(bars.slice(from, from + count));
   const width = $derived(CLEF_W + shown.length * BAR_W + 4);
   const barX = (i: number) => CLEF_W + (i - from) * BAR_W;
-  const xAt = (bar: number, beat: number) => barX(bar) + 25 + (beat / bars[bar].beats) * (BAR_W - 36);
+  // a note with an accidental gets extra room before it, so the sign clears the previous note
+  const ACC_W = 11;
+  const xAt = (bar: number, beat: number) => {
+    const a = accBeats.get(bar) ?? [];
+    return barX(bar) + 25 + (beat / bars[bar].beats) * (BAR_W - 36 - a.length * ACC_W) + a.filter((x) => x <= beat + 1e-9).length * ACC_W;
+  };
 
   const visible = $derived(
     hidden ? [] : notes.map((n, i) => ({ n, i })).filter(({ n }) => n.bar >= from && n.bar < from + count && !respond[n.bar]),
@@ -60,6 +65,16 @@
       seen.set(String(n.step), n.acc);
     }
     return out;
+  });
+
+  const accBeats = $derived.by(() => {
+    const m = new Map<number, number[]>();
+    for (const { n, i } of visible) {
+      const beat = n.t - bars[n.bar].t;
+      if (accidentals.get(i) == null || beat < 1e-9) continue; // the bar start already has room
+      m.set(n.bar, [...(m.get(n.bar) ?? []), beat]);
+    }
+    return m;
   });
 
   // beam pairs of eighths inside one beat
