@@ -1,0 +1,36 @@
+{
+  "id": "up-tempo-swing",
+  "name": "Up-Tempo Swing",
+  "order": 2,
+  "feel": "swing",
+  "swing": 0.58,
+  "tempo": 240,
+  "tempoRange": [190, 340],
+  "meter": "4/4",
+  "bass": { "mode": "walk", "skipChance": 0.02 },
+  "piano": {
+    "register": [50, 76],
+    "patterns": [
+      { "w": 3, "hits": [{ "t": 0, "d": 0.8, "v": 0.66 }] },
+      { "w": 3, "hits": [{ "t": 1.5, "d": 0.4, "v": 0.6 }] },
+      { "w": 3, "hits": [{ "t": 3.5, "d": 0.6, "v": 0.64, "ant": true }] },
+      { "w": 2, "hits": [{ "t": 0, "d": 0.4, "v": 0.6 }, { "t": 1.5, "d": 0.4, "v": 0.58 }] },
+      { "w": 2, "hits": [{ "t": 2.5, "d": 0.4, "v": 0.6 }] },
+      { "w": 2, "hits": [] }
+    ]
+  },
+  "drums": {
+    "grid": 12,
+    "grooves": [
+      { "w": 4, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "............", "kick": "............" },
+      { "w": 3, "ride": "x..x..x..x..", "hhFoot": "...x.....x..", "snare": ".....?.....?", "kick": "............" },
+      { "w": 1, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "........?...", "kick": "..?........." }
+    ],
+    "fills": [
+      { "w": 2, "ride": "x..x..x.....", "hhFoot": "...x........", "snare": ".........x.X", "kick": "............" },
+      { "w": 1, "ride": "x..x........", "hhFoot": "...x........", "snare": "......x..x..", "tom": "...........X", "kick": "............" }
+    ],
+    "fillEvery": 8,
+    "crashOnSection": true
+  }
+}

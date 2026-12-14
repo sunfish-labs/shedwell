@@ -1,0 +1,33 @@
+{
+  "id": "jazz-waltz",
+  "name": "Jazz Waltz",
+  "order": 6,
+  "feel": "swing",
+  "swing": 0.64,
+  "tempo": 150,
+  "tempoRange": [90, 240],
+  "meter": "3/4",
+  "bass": { "mode": "walk", "skipChance": 0.04 },
+  "piano": {
+    "register": [48, 77],
+    "patterns": [
+      { "w": 3, "hits": [{ "t": 0, "d": 0.6, "v": 0.66 }, { "t": 1.5, "d": 0.4, "v": 0.58 }] },
+      { "w": 3, "hits": [{ "t": 1, "d": 0.4, "v": 0.6 }, { "t": 2, "d": 0.4, "v": 0.58 }] },
+      { "w": 2, "hits": [{ "t": 0, "d": 1.4, "v": 0.6 }, { "t": 2.5, "d": 0.5, "v": 0.58, "ant": true }] },
+      { "w": 1, "hits": [{ "t": 0, "d": 2.6, "v": 0.58 }] }
+    ]
+  },
+  "drums": {
+    "grid": 9,
+    "grooves": [
+      { "w": 4, "ride": "x..x.xx..", "hhFoot": "...x..x..", "snare": "........?", "kick": "o........" },
+      { "w": 2, "ride": "x..x.xx.x", "hhFoot": "...x..x..", "snare": ".....?...", "kick": "o........" }
+    ],
+    "fills": [
+      { "w": 2, "ride": "x..x.....", "hhFoot": "...x.....", "snare": "......xxX", "kick": "o........" },
+      { "w": 1, "ride": "x........", "hhFoot": "...x.....", "snare": "...o..x.x", "tom": "........X", "kick": "o........" }
+    ],
+    "fillEvery": 8,
+    "crashOnSection": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "latin-samba",
+  "name": "Latin / Samba",
+  "order": 5,
+  "feel": "straight",
+  "swing": 0.5,
+  "tempo": 180,
+  "tempoRange": [120, 260],
+  "meter": "4/4",
+  "bass": {
+    "mode": "pattern",
+    "patterns": [
+      { "w": 3, "hits": [{ "t": 0, "deg": "R", "d": 0.7 }, { "t": 1, "deg": "5", "d": 0.7 }, { "t": 1.75, "deg": "5", "d": 0.2 }, { "t": 2, "deg": "R", "d": 0.7 }, { "t": 3, "deg": "5", "d": 0.7 }, { "t": 3.75, "deg": "A", "d": 0.2 }] },
+      { "w": 1, "hits": [{ "t": 0, "deg": "R", "d": 0.9 }, { "t": 1, "deg": "-5", "d": 0.9 }, { "t": 2, "deg": "R", "d": 0.9 }, { "t": 3, "deg": "-5", "d": 0.9 }] }
+    ]
+  },
+  "piano": {
+    "register": [50, 77],
+    "patterns": [
+      { "w": 3, "hits": [{ "t": 0.5, "d": 0.3, "v": 0.6 }, { "t": 1.5, "d": 0.3, "v": 0.55 }, { "t": 2.5, "d": 0.3, "v": 0.6 }, { "t": 3.5, "d": 0.3, "v": 0.58, "ant": true }] },
+      { "w": 2, "hits": [{ "t": 0, "d": 0.3, "v": 0.6 }, { "t": 0.75, "d": 0.2, "v": 0.5 }, { "t": 1.5, "d": 0.3, "v": 0.55 }, { "t": 2.5, "d": 0.3, "v": 0.55 }, { "t": 3.25, "d": 0.3, "v": 0.55 }] }
+    ]
+  },
+  "drums": {
+    "grid": 16,
+    "grooves": [
+      { "w": 3, "kick": "x..xx..xx..xx..x", "hhClosed": "XoxoXoxoXoxoXoxo", "rim": "..x..x....x..x..", "hhFoot": "....x.......x..." },
+      { "w": 1, "kick": "x..xx..xx..xx..x", "shaker": "XoxoXoxoXoxoXoxo", "rim": "..x..x..x..x..x.", "hhFoot": "....x.......x..." }
+    ],
+    "fills": [
+      { "w": 1, "kick": "x..xx..xx.......", "hhClosed": "XoxoXoxo........", "snare": "........xoxoxxXX" },
+      { "w": 1, "kick": "x..xx..x........", "hhClosed": "XoxoXoxo........", "snare": "........x.x.x...", "tom": ".............xxX" }
+    ],
+    "fillEvery": 8,
+    "crashOnSection": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "medium-swing",
+  "name": "Medium Swing",
+  "order": 1,
+  "feel": "swing",
+  "swing": 0.64,
+  "tempo": 140,
+  "tempoRange": [90, 200],
+  "meter": "4/4",
+  "bass": { "mode": "walk", "skipChance": 0.08 },
+  "piano": {
+    "register": [48, 77],
+    "patterns": [
+      { "w": 4, "hits": [{ "t": 0, "d": 0.6, "v": 0.72 }, { "t": 1.5, "d": 0.4, "v": 0.62 }] },
+      { "w": 2, "hits": [{ "t": 1, "d": 0.35, "v": 0.6 }, { "t": 3, "d": 0.35, "v": 0.6 }] },
+      { "w": 3, "hits": [{ "t": 0, "d": 1.2, "v": 0.66 }, { "t": 3.5, "d": 0.5, "v": 0.66, "ant": true }] },
+      { "w": 2, "hits": [{ "t": 1.5, "d": 0.4, "v": 0.6 }, { "t": 3, "d": 0.3, "v": 0.58 }] },
+      { "w": 1, "hits": [{ "t": 0, "d": 1.8, "v": 0.6 }] },
+      { "w": 2, "hits": [{ "t": 0.5, "d": 0.3, "v": 0.58 }, { "t": 2.5, "d": 0.4, "v": 0.62 }] },
+      { "w": 1, "hits": [] }
+    ]
+  },
+  "drums": {
+    "grid": 12,
+    "grooves": [
+      { "w": 4, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "..........?.", "kick": "o.....o....." },
+      { "w": 2, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": ".....?..o...", "kick": "o.....o....." },
+      { "w": 2, "ride": "x..x.xx..x.x", "hhFoot": "...x.....x..", "snare": "..?........o", "kick": "o.....o....?" },
+      { "w": 1, "ride": "x..x.xx..xxx", "hhFoot": "...x.....x..", "snare": "........?...", "kick": "o.....o....." }
+    ],
+    "fills": [
+      { "w": 2, "ride": "x..x.xx.....", "hhFoot": "...x........", "snare": "......x..x.X", "kick": "o..........." },
+      { "w": 2, "ride": "x..x........", "hhFoot": "...x........", "snare": "......o.xx.x", "tom": "...........X", "kick": "o..........." },
+      { "w": 1, "ride": "x..x.xx..x..", "hhFoot": "...x.....x..", "snare": "..o..o..o.XX", "kick": "o..........." }
+    ],
+    "fillEvery": 8,
+    "crashOnSection": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "even-8ths",
+  "name": "Even 8ths",
+  "order": 8,
+  "feel": "straight",
+  "swing": 0.5,
+  "tempo": 120,
+  "tempoRange": [70, 200],
+  "meter": "4/4",
+  "bass": {
+    "mode": "pattern",
+    "patterns": [
+      { "w": 3, "hits": [{ "t": 0, "deg": "R", "d": 0.9 }, { "t": 1.5, "deg": "R", "d": 0.45 }, { "t": 2, "deg": "5", "d": 0.9 }, { "t": 3.5, "deg": "A", "d": 0.45 }] },
+      { "w": 2, "hits": [{ "t": 0, "deg": "R", "d": 1.4 }, { "t": 1.5, "deg": "5", "d": 0.45 }, { "t": 2, "deg": "8", "d": 0.9 }, { "t": 3, "deg": "5", "d": 0.9 }] }
+    ]
+  },
+  "piano": {
+    "register": [50, 77],
+    "patterns": [
+      { "w": 3, "hits": [{ "t": 0, "d": 1.4, "v": 0.6 }, { "t": 1.5, "d": 0.4, "v": 0.52 }, { "t": 2.5, "d": 1.4, "v": 0.56 }] },
+      { "w": 2, "hits": [{ "t": 0, "d": 1.9, "v": 0.58 }, { "t": 2, "d": 1.4, "v": 0.54 }, { "t": 3.5, "d": 0.5, "v": 0.54, "ant": true }] },
+      { "w": 1, "hits": [{ "t": 0.5, "d": 0.4, "v": 0.55 }, { "t": 1.5, "d": 0.4, "v": 0.52 }, { "t": 2.5, "d": 0.4, "v": 0.55 }, { "t": 3.5, "d": 0.4, "v": 0.52 }] }
+    ]
+  },
+  "drums": {
+    "grid": 8,
+    "grooves": [
+      { "w": 3, "kick": "x...x.x.", "snare": "..X...X.", "hhClosed": "xoxoxoxo" },
+      { "w": 2, "kick": "x..xx...", "snare": "..X...X.", "ride": "xoxoxoxo" },
+      { "w": 1, "kick": "x...x.x?", "snare": "..X..?X.", "hhClosed": "xoxoxoxo" }
+    ],
+    "fills": [
+      { "w": 1, "kick": "x.......", "snare": "..X..xxX", "hhClosed": "xoxo...." },
+      { "w": 1, "kick": "x.......", "snare": "..X.x...", "tom": ".....xxX", "hhClosed": "xoxo...." }
+    ],
+    "fillEvery": 8,
+    "crashOnSection": true
+  }
+}
