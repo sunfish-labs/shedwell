@@ -168,7 +168,7 @@
     </div>
     <button onclick={() => (importOpen = true)}>Import</button>
     <button class="primary" onclick={create}>+ New</button>
-    <button class="icon" onclick={() => (settingsOpen = !settingsOpen)} aria-expanded={settingsOpen} aria-label="Settings">⚙</button>
+    <button class="icon" onclick={() => (settingsOpen = !settingsOpen)} aria-expanded={settingsOpen} aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round"><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L3.9 8.5l1.7-2.9 2.3.8 1.7-1z" /><circle cx="12" cy="12" r="3" /></svg></button>
   </header>
 
   <main>
@@ -330,8 +330,18 @@
     color: #111;
     font-weight: 600;
   }
+  .top button {
+    min-height: 44px;
+  }
+  .icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
   .icon {
-    width: 38px;
+    width: 44px;
     justify-content: center;
     padding: 0;
     font-size: 18px;
@@ -444,12 +454,12 @@
   .chips button {
     flex: none;
     border-radius: 999px;
-    min-height: 32px;
+    min-height: 40px;
     font-size: 14px;
   }
   .chips.tags button {
     font-size: 13px;
-    min-height: 28px;
+    min-height: 36px;
     color: var(--muted);
   }
   .chips button.on {
@@ -513,6 +523,8 @@
     padding: 24px 0 8px;
   }
   .foot a {
+    display: inline-block;
+    padding: 12px 4px;
     color: var(--muted);
   }
   .empty {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { STYLE_LIST } from '../lib/audio/styles';
-  import { parseKey, preferredTonic, mod, pitchClass } from '../lib/music/notes';
+  import { parseKey, mod, pitchClass } from '../lib/music/notes';
   import { keyShift, INSTRUMENTS, type Instrument } from '../lib/music/transpose';
   import { beatsOf, meters, type Song } from '../lib/music/song';
   import { app, applyMixer, record, restartIfPlaying, saveSong, savePractice, savePrefs, togglePlay } from '../lib/state.svelte';
@@ -9,7 +9,7 @@
   import { toWav } from '../lib/export/wav';
   import { download, fileSafe } from '../lib/util/download';
 
-  let { song }: { song: Song } = $props();
+  let { song, wide = false }: { song: Song; wide?: boolean } = $props();
 
   const barBeats = $derived(beatsOf((app.play.measure >= 0 ? meters(song)[app.play.measure] : null) ?? song.timeSig));
 
@@ -50,14 +50,14 @@
   const channels = $derived((app.solo.on ? ['piano', 'bass', 'drums', 'lead'] : ['piano', 'bass', 'drums']) as ('piano' | 'bass' | 'drums' | 'lead')[]);
   const toggle = (s: typeof sheet) => (sheet = sheet === s ? '' : s);
 
-  const minor = $derived(parseKey(song.key).minor);
+  const written = $derived(INSTRUMENTS[app.prefs.instrument].semis); // the menu and status show the part's key, like the chart
   const keyOptions = $derived(
     Array.from({ length: 12 }, (_, i) => {
       const semis = mod(i - pitchClass(parseKey(song.key).tonic), 12);
-      return { semis, label: preferredTonic(i, minor) + (minor ? 'm' : '') };
+      return { semis, label: keyShift(song.key, semis + written).key.replace('-', 'm') };
     }),
   );
-  const shownKey = $derived(keyShift(song.key, app.play.playing ? app.play.semis : app.transpose).key);
+  const shownKey = $derived(keyShift(song.key, (app.play.playing ? app.play.semis : app.transpose) + written).key);
 
   let saveTimer = 0;
   function setTempo(t: number) {
@@ -105,7 +105,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="transport" role="toolbar" aria-label="Playback">
+<div class="transport" class:wide role="toolbar" aria-label="Playback">
   {#if sheet === 'tempo'}
     <div class="sheet" role="dialog" aria-label="Tempo">
       <label class="row"
@@ -259,7 +259,7 @@
     </div>
     <label class="sel key"
       ><span class="vh">Key</span>
-      <select value={app.transpose} onchange={(e) => setKey(+e.currentTarget.value)} aria-label="Key">
+      <select value={app.transpose} onchange={(e) => setKey(+e.currentTarget.value)} aria-label={app.prefs.instrument === 'C' ? 'Key' : `Key (${app.prefs.instrument} part)`}>
         {#each keyOptions as o (o.semis)}<option value={o.semis}>{o.label}</option>{/each}
       </select></label
     >
@@ -276,9 +276,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16" /><rect x="4" y="13" width="4" height="3" /><rect x="10" y="7" width="4" height="3" /><rect x="16" y="11" width="4" height="3" /></svg>
     </button>
   </div>
-  <div class="status" aria-live="polite">
+  <div class="status" class:idle={!app.play.playing && !app.selection && !takes.length && !app.practice.tempoStep && !app.practice.keyStep && !app.practice.allKeys} aria-live="polite">
     {#if app.play.playing}
-      {#if app.play.recording}<span class="recdot">● Rec</span>&nbsp;·&nbsp;{/if}{#if app.play.countIn}Count-in…{:else}Chorus {app.play.chorus + 1}{app.practice.allKeys ? '/12' : app.practice.choruses ? `/${app.practice.choruses}` : ''} · {shownKey.replace('-', 'm')}{app.prefs.instrument !== 'C' ? ' concert' : ''}{/if}
+      {#if app.play.recording}<span class="recdot">● Rec</span>&nbsp;·&nbsp;{/if}{#if app.play.countIn}Count-in…{:else}Chorus {app.play.chorus + 1}{app.practice.allKeys ? '/12' : app.practice.choruses ? `/${app.practice.choruses}` : ''} · {shownKey.replace('-', 'm')}{/if}
       <span class="beats" aria-hidden="true">{#each Array(barBeats) as _, i (i)}<i class:on={app.play.beat === i}></i>{/each}</span>
     {:else}
       {app.practice.loop && app.selection ? 'Loop ready · ' : ''}{app.practice.tempoStep ? `+${app.practice.tempoStep} bpm/chorus · ` : ''}{app.practice.allKeys ? 'all 12 keys · ' : app.practice.keyStep ? 'key moves each chorus · ' : ''}<span class="kbd">Space to play</span>
@@ -290,7 +290,7 @@
       {@const a = Math.min(app.selection.a, app.selection.b) + 1}
       {@const b = Math.max(app.selection.a, app.selection.b) + 1}
       <button class="loop" class:on={app.practice.loop} aria-pressed={app.practice.loop} onclick={toggleLoop}>
-        ⟲ Loop {a === b ? `bar ${a}` : `bars ${a}–${b}`}
+        <svg class="loopi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" /><path d="M18 3v4h-4M6 21v-4h4" /></svg> Loop {a === b ? `bar ${a}` : `bars ${a}–${b}`}
       </button>
     {/if}
   </div>
@@ -345,10 +345,10 @@
     background: transparent;
     border: none;
     color: var(--ink);
-    height: 42px;
+    height: 44px;
   }
   .step {
-    width: 32px;
+    width: 36px;
     font-size: 20px;
   }
   /* the number sits on the same center line as − and +; "bpm" hangs below it */
@@ -356,7 +356,7 @@
     position: relative;
     min-width: 44px;
     padding: 0 2px;
-    line-height: 42px;
+    line-height: 44px;
   }
   .val strong {
     font-size: 17px;
@@ -373,7 +373,7 @@
     text-align: center;
   }
   .sel select {
-    height: 42px;
+    height: 44px;
     border-radius: 10px;
     border: 1px solid var(--line);
     background-color: var(--panel);
@@ -409,8 +409,8 @@
     }
   }
   .icon {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     flex: none;
     border-radius: 10px;
     border: 1px solid var(--line);
@@ -448,17 +448,27 @@
     border-radius: 999px;
     padding: 0 10px;
   }
+  .loopi {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -2px;
+  }
   .loop + .loop {
     margin-left: 6px;
   }
   .rec {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     flex: none;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: transparent;
-    color: #e5484d;
+    color: var(--danger);
     display: grid;
     place-items: center;
   }
@@ -468,8 +478,8 @@
     fill: currentColor;
   }
   .rec.on {
-    background: #e5484d;
-    border-color: #e5484d;
+    background: var(--danger);
+    border-color: var(--danger);
     color: #fff;
     animation: pulse 1.2s ease-in-out infinite;
   }
@@ -484,7 +494,7 @@
     }
   }
   .recdot {
-    color: #e5484d;
+    color: var(--danger);
     font-weight: 600;
   }
   .takes {
@@ -508,7 +518,7 @@
     height: 36px;
   }
   .takes .danger {
-    color: #e5484d;
+    color: var(--danger);
   }
   .takes .acts {
     display: flex;
@@ -631,16 +641,20 @@
     .bar {
       gap: 6px;
     }
-    .step {
-      width: 28px;
-    }
     .sel.key select {
       width: 68px;
     }
   }
   @media (hover: none) {
-    .kbd {
+    .kbd,
+    .status.idle {
       display: none;
     }
+  }
+  /* 7. match the chart + side panel width on desktop */
+  .wide .bar,
+  .wide .status,
+  .wide .sheet {
+    max-width: 1400px;
   }
 </style>

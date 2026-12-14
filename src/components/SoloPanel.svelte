@@ -92,6 +92,8 @@
     <select aria-label="Step" value={app.solo.step} onchange={(e) => set('step', e.currentTarget.value as StepId)}>
       {#each STEPS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
+    <button class="x" onclick={onclose} aria-label="Close solo practice">×</button>
+    <span class="br"></span>
     {#if app.solo.step === 'scales'}
       <select aria-label="Scale" value={app.solo.scale} onchange={(e) => set('scale', e.currentTarget.value as ScaleChoice)}>
         {#each SCALE_CHOICES as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
@@ -103,7 +105,6 @@
       {/each}
     </div>
     <button class="toggle" class:on={app.solo.callResponse} aria-pressed={app.solo.callResponse} onclick={toggleCR} title="The line plays two bars, then you answer for two">Call & response</button>
-    <button class="x" onclick={onclose} aria-label="Close solo practice">×</button>
   </div>
 
   {#if lesson}
@@ -239,7 +240,7 @@
   .seg button {
     border: none;
     border-radius: 0;
-    height: 34px;
+    height: 42px;
     background: transparent;
     padding: 0 10px;
   }
@@ -249,17 +250,20 @@
     font-weight: 600;
   }
   .toggle {
-    height: 36px;
+    height: 44px;
   }
   .toggle.on {
     background: var(--sel);
     border-color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--accent);
   }
+  .br {
+    flex-basis: 100%;
+  }
   .x {
     margin-left: auto;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     font-size: 20px;
     padding: 0;
   }
@@ -303,7 +307,8 @@
     font-size: 13px;
   }
   .pager button {
-    width: 34px;
+    width: 44px;
+    height: 44px;
     font-size: 18px;
     padding: 0;
   }
@@ -377,7 +382,7 @@
     color: var(--danger);
   }
   .small {
-    height: 34px;
+    min-height: 44px;
     font-size: 13px;
   }
   .primary {
@@ -431,6 +436,7 @@
     margin-top: 10px;
   }
   .opts summary {
+    padding: 12px 0;
     cursor: pointer;
     color: var(--muted);
   }

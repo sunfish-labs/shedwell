@@ -31,7 +31,7 @@
   const W = 14;
   const isBlack = (n: number) => [1, 3, 6, 8, 10].includes(n % 12);
   const xOf = (n: number) => whites.indexOf(isBlack(n) ? n - 1 : n) * W + (isBlack(n) ? W - 4.5 : 0);
-  const name = (n: number) => (c ? spellChordTone(c, n) : (flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP)[mod(n, 12)]);
+  const name = (n: number) => (c ? spellChordTone(c, n) : (flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP)[mod(n, 12)]).replace(/b/g, '♭').replace(/#/g, '♯');
 
   function hear() {
     if (v) previewChord([...v.left, ...v.right]);
@@ -55,7 +55,7 @@
     {:else}
       <h2><ChordSymbol sym={sym} style={chordStyle} /></h2>
     {/if}
-    <button class="ghost" onclick={hear} aria-label="Play this chord">▶ Hear</button>
+    <button class="ghost" onclick={hear} aria-label="Play this chord"><svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg> Hear</button>
     <button class="ghost close" onclick={onclose} aria-label="Close chord help">✕</button>
   </header>
 
@@ -117,7 +117,7 @@
           {@const notes = spellScale(c.root, sc.scale, flats)}
           {@const mask = chordToneMask(c, sc.scale)}
           <li class:best={i === 0}>
-            <button class="ghost small" onclick={() => hearScale(sc.scale.steps)} aria-label="Play {sc.scale.name}">▶</button>
+            <button class="ghost small" onclick={() => hearScale(sc.scale.steps)} aria-label="Play {sc.scale.name}"><svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg></button>
             <div>
               <strong>{c.root.replace('b', '♭').replace('#', '♯')} {sc.scale.name}</strong>
               <span class="notes">
@@ -290,8 +290,17 @@
     font-weight: 800;
     color: var(--accent-strong);
   }
+  .tri {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+    vertical-align: -1px;
+  }
+  figcaption small {
+    font-size: 12px;
+  }
   .legend {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     margin: 8px 0 0;
   }

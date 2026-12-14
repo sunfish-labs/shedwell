@@ -193,7 +193,7 @@
   {#if editing}
     <Editor {song} />
   {:else}
-    <Transport {song} />
+    <Transport {song} wide={soloShown || helpSyms.length > 0} />
   {/if}
 </div>
 
@@ -294,12 +294,12 @@
     background: var(--panel);
     color: var(--ink);
     border-radius: 9px;
-    height: 38px;
+    height: 44px;
     padding: 0 12px;
     font-size: 15px;
   }
   .back {
-    width: 38px;
+    width: 44px;
     padding: 0;
     font-size: 24px;
     line-height: 1;
@@ -321,7 +321,7 @@
     font-weight: 600;
   }
   .more {
-    width: 38px;
+    width: 44px;
     padding: 0;
     font-size: 20px;
   }
