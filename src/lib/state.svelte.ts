@@ -38,6 +38,7 @@ export const app = $state({
     keyStep: 0,
     allKeys: false,
     loop: false,
+    swingAdjust: 0,
   },
   transpose: 0, // soft transposition (semitones) of the open song
   selection: null as { a: number; b: number } | null,
@@ -125,6 +126,28 @@ export async function reloadAll() {
 // ---------- playback ----------
 
 let player: Player | null = null;
+let wakeLock: { release(): Promise<void> } | null = null;
+
+/** Keep the screen on while the band plays (phones dim mid-chorus otherwise). Best effort: unsupported or denied is fine. */
+async function holdScreen(on: boolean) {
+  const nav = navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } };
+  if (!on) {
+    const l = wakeLock;
+    wakeLock = null;
+    await l?.release().catch(() => {});
+    return;
+  }
+  if (wakeLock || !nav.wakeLock || document.visibilityState !== 'visible') return;
+  wakeLock = await nav.wakeLock.request('screen').catch(() => null);
+}
+if (typeof document !== 'undefined')
+  // the browser drops the lock when the page is hidden; take it again on return
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && app.play.playing) {
+      wakeLock = null;
+      void holdScreen(true);
+    }
+  });
 let raf = 0;
 let session: { songId: string; title: string; start: number; maxTempo: number; keys: Set<string> } | null = null;
 
@@ -152,6 +175,7 @@ export function playSettings(song: Song): PlaySettings {
     keyStep: app.practice.keyStep,
     allKeys: app.practice.allKeys,
     transpose: app.transpose,
+    swingAdjust: app.practice.swingAdjust,
   };
 }
 
@@ -162,6 +186,7 @@ export async function play(song: Song) {
   player.onEnd = () => stop();
   await player.start(song, playSettings(song));
   app.play.playing = true;
+  void holdScreen(true);
   session = { songId: song.id, title: song.title, start: Date.now(), maxTempo: 0, keys: new Set() };
   engine.loadSamples().then(() => (app.play.samplesReady = engine.samplesReady));
   setMediaSession(song);
@@ -189,6 +214,7 @@ export function stop() {
   player?.stop();
   cancelAnimationFrame(raf);
   app.play.playing = false;
+  void holdScreen(false);
   app.play.measure = -1;
   app.play.countIn = false;
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';

@@ -108,6 +108,7 @@ function render(voice: DrumVoice): Float32Array {
       hp(x, 600);
       return normalize(x, 0.6);
     }
+    case 'brushTap':
     case 'brush': {
       const x = len(0.5);
       for (let i = 0; i < x.length; i++) {
@@ -140,7 +141,7 @@ function render(voice: DrumVoice): Float32Array {
   }
 }
 
-const VOICES: DrumVoice[] = ['ride', 'hhFoot', 'hhClosed', 'hhOpen', 'kick', 'snare', 'rim', 'brush', 'tom', 'crash', 'shaker', 'stick'];
+const VOICES: DrumVoice[] = ['ride', 'hhFoot', 'hhClosed', 'hhOpen', 'kick', 'snare', 'rim', 'brush', 'brushTap', 'tom', 'crash', 'shaker', 'stick'];
 
 export const DRUM_PAN: Partial<Record<DrumVoice, number>> = { ride: 0.35, crash: -0.3, hhFoot: -0.3, hhClosed: -0.3, hhOpen: -0.3, tom: 0.2, shaker: 0.25 };
 

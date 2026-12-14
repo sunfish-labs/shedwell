@@ -25,8 +25,8 @@
       </section>
     {/each}
     <section class="credit">
-      <h3>Drums and reverb</h3>
-      <p class="note">Synthesized in the browser by Shedwell. No recorded drum samples are used.</p>
+      <h3>Reverb and fallback drums</h3>
+      <p class="note">Generated in the browser by Shedwell. The synthesized kit plays until the recorded drums have loaded.</p>
     </section>
 
     <details>

@@ -119,3 +119,26 @@ describe('drums', () => {
     expect(a.events.filter((e) => e.inst === 'bass' && e.vel > 0.5).length).toBe(12);
   });
 });
+
+describe('brushes', () => {
+  it('ballad plays the snare lane as brush taps; swing keeps sticks', () => {
+    const voices = (id: string) => new Set(run(id).events.filter((e) => e.inst === 'drums').map((e) => e.voice));
+    expect(voices('ballad').has('brushTap')).toBe(true);
+    expect(voices('ballad').has('snare')).toBe(false);
+    expect(voices('medium-swing').has('brushTap')).toBe(false);
+  });
+});
+
+describe('swing feel control', () => {
+  const offbeats = (adjust: number) => {
+    const style = getStyle('medium-swing');
+    const a = arrangeChorus({ song: blues, order: unroll(blues), style, tempo: style.tempo, chorus: 0, final: true, swingAdjust: adjust }, newState(3));
+    const rides = a.events.filter((e) => e.voice === 'ride').map((e) => e.t - Math.floor(e.t)).filter((f) => f > 0.4 && f < 0.95);
+    return rides.reduce((x, y) => x + y, 0) / rides.length;
+  };
+  it('moves swung 8ths later for heavier and earlier for straighter feel', () => {
+    expect(offbeats(0.06)).toBeGreaterThan(offbeats(0));
+    expect(offbeats(-0.12)).toBeLessThan(offbeats(0));
+    expect(offbeats(-0.12)).toBeCloseTo(0.5, 1);
+  });
+});

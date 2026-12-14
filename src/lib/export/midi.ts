@@ -30,7 +30,7 @@ export function renderPerformance(song: Song, s: PlaySettings, seed = 1): Perfor
     const info = chorusInfo(s, i);
     tempos.push({ beat: at, bpm: info.tempo });
     const arr = arrangeChorus(
-      { song: transposeSong(song, info.semis), order: chorusOrder(song, s, i, total), style: getStyle(s.style), tempo: info.tempo, chorus: i, final: i === total - 1 },
+      { song: transposeSong(song, info.semis), order: chorusOrder(song, s, i, total), style: getStyle(s.style), tempo: info.tempo, chorus: i, final: i === total - 1, swingAdjust: s.swingAdjust },
       state,
     );
     for (const e of arr.events) events.push({ ...e, beat: at + e.t });

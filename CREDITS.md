@@ -1,6 +1,6 @@
 # Credits and licenses
 
-Shedwell's code, styles, chord charts, icon and drum sounds are original to this project.
+Shedwell's code, styles, chord charts, icon, reverb and fallback drum synth are original to this project.
 Everything else it ships is listed here with its license.
 
 ## Sounds
@@ -48,9 +48,22 @@ AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION 
 OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### Drums and reverb
-Synthesized in the browser (`src/lib/audio/drumsynth.ts`; the reverb impulse is generated in
-`src/lib/audio/engine.ts`). No recorded drum samples or impulse responses ship with the app.
+### Drums: CC0 (public domain dedication)
+All three sources carry the full CC0 1.0 Universal legal text in their repository's license file
+(checked 2026-12-14). CC0 needs no attribution; we credit them anyway.
+
+| Sound | Source | Author | Files |
+|---|---|---|---|
+| Ride, hi-hat (closed, pedal, open), kick, snare, cross-stick, tom, crash | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums), a jazz kit played with sticks by Austin McMahon | Versilian Studios and Karoryfer Samples | `public/samples/drums/{ride,hh*,kick,snare,rim,tom,crash}_*.mp3` |
+| Brush taps and stirs (ballad) | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | Karoryfer Samples | `public/samples/drums/brush*_*.mp3` |
+| Shaker | [VCSL](https://github.com/sgossner/VCSL), "Shaker, Small" | Versilian Studios | `public/samples/drums/shaker_*.mp3` |
+
+These files are modified: `scripts/build-drum-samples.py` mixes the overhead and close microphones to mono,
+trims the tails with a fade, and encodes 96 kbps MP3 (44 files, about 0.7 MB).
+
+### Reverb and fallback drums
+Generated in the browser (`src/lib/audio/drumsynth.ts`, and the reverb impulse in `src/lib/audio/engine.ts`).
+The synthesized kit plays only until the recorded drums have loaded, or if they fail to load.
 
 ## Software
 

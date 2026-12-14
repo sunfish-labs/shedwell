@@ -52,7 +52,9 @@ export function getStyle(id: string): StyleDef {
 }
 
 /** Swing ratio at a tempo: swing flattens as tempo rises. */
-export function swingAt(style: StyleDef, tempo: number): number {
+/** Swung 8th position (0.5 = straight, 0.667 = triplet). `adjust` is the user's feel offset from the practice settings. */
+export function swingAt(style: StyleDef, tempo: number, adjust = 0): number {
   if (style.feel !== 'swing') return 0.5;
-  return Math.max(0.53, Math.min(0.7, style.swing - (tempo - style.tempo) * 0.0005));
+  const base = Math.max(0.53, Math.min(0.7, style.swing - (tempo - style.tempo) * 0.0005));
+  return Math.max(0.5, Math.min(0.7, base + adjust));
 }

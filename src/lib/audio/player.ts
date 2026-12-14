@@ -23,6 +23,7 @@ export interface PlaySettings {
   keyStep: number; // semitones added each chorus (5 = up a fourth); ignored when allKeys
   allKeys: boolean; // cycle all 12 keys in fourths (12 choruses)
   transpose: number; // sounding transposition of the chart for chorus 1
+  swingAdjust?: number; // swing feel offset (negative = straighter)
 }
 
 export interface Marker {
@@ -135,7 +136,7 @@ export class Player {
     const order = chorusOrder(song, s, this.chorusIdx, total);
     const style = getStyle(s.style);
     const arr = arrangeChorus(
-      { song: sounding, order, style, tempo: info.tempo, chorus: this.chorusIdx, final: this.chorusIdx === total - 1 },
+      { song: sounding, order, style, tempo: info.tempo, chorus: this.chorusIdx, final: this.chorusIdx === total - 1, swingAdjust: s.swingAdjust },
       this.arrState,
     );
     const spb = 60 / info.tempo;

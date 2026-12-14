@@ -13,10 +13,12 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   undo/redo, edit as text, song info. Typing a bar on the live site updates the chart.
 - **Transpose** to any key with key-appropriate spelling, plus B♭/E♭/F parts (unit-tested).
 - **Playback.** Eight styles defined as data files, walking bass, voice-led rootless comping, drum grooves
-  with fills, and a look-ahead scheduler in a Worker. A test with jittery timer ticks confirms no note is
+  with fills on a recorded CC0 jazz kit (velocity layers, round robins, brushes for the ballad; the synth
+  kit plays until it loads), and a look-ahead scheduler in a Worker. A test with jittery timer ticks confirms no note is
   scheduled late. On the live site, the highlight follows the bars and the status shows the chorus and key.
 - **Practice tools.** Tempo, tap tempo, count-in, choruses (or endless), loop a selection, +bpm per chorus,
-  key change per chorus or all 12 keys, mixer with mute and volume, hideable marker, Media Session controls.
+  key change per chorus or all 12 keys, swing feel (straight to hard triplet), mixer with mute and volume,
+  hideable marker, Media Session controls, and the screen stays awake while playing.
 - **Chord help.** Piano and guitar diagrams and context-aware scale suggestions with audition buttons.
 - **Library.** 28 original charts, 2 playlists, search, tags, playlists you can make and reorder,
   per-chart practice stats, backup export/restore (validated on import).
@@ -24,19 +26,20 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   2,200 real shared charts kept outside the repo. Every seed chart round-trips unchanged. Export is also
   available as MIDI (3 tracks) and MusicXML. On the live site, both downloads were checked and a chart
   was exported to an HTML link and re-imported.
-- **Tests.** 108 unit tests (parser, transposer, irealb round trip, voice leading, arranger, scheduler timing,
+- **Tests.** 117 unit tests (parser, transposer, irealb round trip, voice leading, arranger, scheduler timing,
   exports, seed data). Type-check is clean.
 
 ## What's rough or unverified
 
 - **Nobody has listened to it yet.** Everything was checked by tests and headless browsers, not by ear.
-  Mix balance, swing feel, drum-synth tone and sample tuning need a listening pass.
+  The recorded kit's balance against piano and bass
+  was level-matched by measurement, not by ear.
 - **iOS audio unlock and silent-switch handling are written but untested on a real iPhone.** That code
   covers `navigator.audioSession`, the silent `<audio>` fallback and resuming in the tap. It needs a test
   with the ringer switch on silent.
 - **Phone layout.** In bars with two long chords plus a time signature, the chords shrink a lot. The
   editor keypad covers most of the screen while editing, so only about three rows of the chart show.
-- **Drums are synthesized.** That is clean licensing, but they sound plainer than a sampled kit.
+- **Drums download 0.7 MB more** (44 files) on first install; the synth kit covers the gap.
 - **The PWA stops playing when the phone locks.** This is a platform limit. Fixing it is the main reason
   for the native wrapper (see NATIVE_PLAN.md).
 - **No in-app help or onboarding** beyond the one-line tips.
@@ -48,7 +51,7 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
 ## Next 10 tasks
 
 1. Listening pass on real devices (iPhone with ringer off, Android, laptop): mix levels, swing ratio, voicing register.
-2. Sampled drum kit with a verified open license (or record one), keeping the synth as a fallback.
+2. Drum polish by ear: more ride round robins and a ride-bell accent, hi-hat half-open for funk, brush sweeps that follow tempo.
 3. Practice analytics view: a time-per-chart and tempo-over-time chart, and a streak calendar.
 4. Smarter voicings: optional upper-structure triads and So What/quartal voicings per style; a voicing-density setting.
 5. Phone editing: swipe between bars on the keypad and a long-press menu on a bar (copy/paste/insert).

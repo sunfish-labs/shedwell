@@ -2,6 +2,7 @@
 import { midiToFreq } from '../music/notes';
 import type { DrumVoice, Inst, NoteEvent } from './arranger';
 import { DRUM_PAN, renderKit } from './drumsynth';
+import { DrumSampler, drumSampleUrls } from './drumkit';
 
 const PIANO_SAMPLES: [string, number][] = [
   ['C2', 36], ['Ds2', 39], ['Fs2', 42], ['A2', 45], ['C3', 48], ['Ds3', 51], ['Fs3', 54], ['A3', 57],
@@ -15,6 +16,7 @@ const BASS_SAMPLES: [string, number][] = [
 export const sampleUrls = () => [
   ...PIANO_SAMPLES.map(([n]) => `${import.meta.env.BASE_URL}samples/piano/${n}.mp3`),
   ...BASS_SAMPLES.map(([n]) => `${import.meta.env.BASE_URL}samples/bass/${n}.mp3`),
+  ...drumSampleUrls(import.meta.env.BASE_URL),
 ];
 
 class Sampler {
@@ -147,7 +149,8 @@ export class AudioEngine {
   private volume: Record<MixerChannel, number> = { piano: 0.8, bass: 0.9, drums: 0.75, master: 0.9 };
   private piano: Sampler;
   private bass: Sampler;
-  private kit: Record<DrumVoice, AudioBuffer>;
+  private kit: Record<DrumVoice, AudioBuffer>; // synth fallback
+  private drums: DrumSampler;
   private drumPan = new Map<DrumVoice, AudioNode>();
   private active = new Set<AudioScheduledSourceNode>();
   private silentEl: HTMLAudioElement | null = null;
@@ -178,6 +181,7 @@ export class AudioEngine {
     this.piano = new Sampler(ctx, this.bus.piano, 'piano', PIANO_SAMPLES, 'piano');
     this.bass = new Sampler(ctx, this.bus.bass, 'bass', BASS_SAMPLES, 'bass');
     this.kit = renderKit(ctx);
+    this.drums = new DrumSampler(ctx, import.meta.env.BASE_URL);
     for (const [v, p] of Object.entries(DRUM_PAN)) {
       const pan = ctx.createStereoPanner();
       pan.pan.value = p!;
@@ -218,11 +222,11 @@ export class AudioEngine {
   }
 
   loadSamples(): Promise<void> {
-    return Promise.all([this.bass.load(), this.piano.load()]).then(() => undefined);
+    return Promise.all([this.bass.load(), this.piano.load(), this.drums.load()]).then(() => undefined);
   }
 
   get samplesReady(): boolean {
-    return this.piano.ready && this.bass.ready;
+    return this.piano.ready && this.bass.ready && this.drums.ready;
   }
 
   play(ev: NoteEvent, time: number, secPerBeat: number): void {
@@ -232,9 +236,10 @@ export class AudioEngine {
     if (ev.inst === 'drums') {
       const voice = ev.voice ?? 'snare';
       const src = this.ctx.createBufferSource();
-      src.buffer = this.kit[voice];
+      const hit = this.drums.pick(voice, ev.vel);
+      src.buffer = hit ? hit.buffer : this.kit[voice];
       const g = this.ctx.createGain();
-      g.gain.value = Math.pow(ev.vel, 1.4);
+      g.gain.value = hit ? hit.gain : Math.pow(ev.vel, 1.4);
       src.connect(g).connect(this.drumPan.get(voice) ?? this.bus.drums);
       src.start(time);
       nodes = [src];

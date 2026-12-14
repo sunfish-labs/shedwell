@@ -97,6 +97,23 @@
           </select></label
         >
         <label
+          >Swing feel
+          <select
+            bind:value={app.practice.swingAdjust}
+            onchange={() => {
+              savePractice();
+              restartIfPlaying(song);
+            }}
+            disabled={STYLE_LIST.find((x) => x.id === song.style)?.feel !== 'swing'}
+          >
+            <option value={-0.12}>Straight 8ths</option>
+            <option value={-0.05}>Lighter</option>
+            <option value={0}>Style default</option>
+            <option value={0.03}>Heavier</option>
+            <option value={0.06}>Hard triplet</option>
+          </select></label
+        >
+        <label
           >Tempo each chorus
           <select bind:value={app.practice.tempoStep} onchange={savePractice}>
             {#each [0, 2, 4, 5, 8, 10, 15, 20] as n (n)}<option value={n}>{n ? `+${n} bpm` : 'Same'}</option>{/each}

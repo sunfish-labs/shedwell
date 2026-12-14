@@ -9,7 +9,7 @@ import { voiceLead } from '../music/voicing';
 import { swingAt, type DrumPattern, type StyleDef, type Weighted } from './styles';
 
 export type Inst = 'piano' | 'bass' | 'drums';
-export type DrumVoice = 'ride' | 'hhFoot' | 'hhClosed' | 'hhOpen' | 'kick' | 'snare' | 'rim' | 'brush' | 'tom' | 'crash' | 'shaker' | 'stick';
+export type DrumVoice = 'ride' | 'hhFoot' | 'hhClosed' | 'hhOpen' | 'kick' | 'snare' | 'rim' | 'brush' | 'brushTap' | 'tom' | 'crash' | 'shaker' | 'stick';
 
 export interface NoteEvent {
   t: number; // beats from the start of the chorus
@@ -46,7 +46,7 @@ export const newState = (seed = 1): ArrangeState => ({ voicing: null, bassNote: 
 
 /** General MIDI percussion notes, used for MIDI export. */
 export const DRUM_NOTE: Record<DrumVoice, number> = {
-  kick: 36, snare: 38, rim: 37, stick: 37, hhClosed: 42, hhFoot: 44, hhOpen: 46, ride: 51, crash: 49, tom: 45, brush: 40, shaker: 70,
+  kick: 36, snare: 38, rim: 37, stick: 37, hhClosed: 42, hhFoot: 44, hhOpen: 46, ride: 51, crash: 49, tom: 45, brush: 40, brushTap: 38, shaker: 70,
 };
 
 export function rng(seed: number) {
@@ -84,6 +84,7 @@ export interface ArrangeInput {
   tempo: number;
   chorus: number;
   final: boolean;
+  swingAdjust?: number; // user's swing feel offset, see swingAt
 }
 
 export interface Arrangement {
@@ -115,7 +116,7 @@ export function arrangeChorus(input: ArrangeInput, state: ArrangeState): Arrange
   const { style, tempo } = input;
   const r = rng(state.seed * 7919 + input.chorus * 104729 + 17);
   const { bars, segments, length } = buildSegments(input.song, input.order);
-  const sw = swingAt(style, tempo);
+  const sw = swingAt(style, tempo, input.swingAdjust);
   const swingT = (t: number) => {
     const f = t - Math.floor(t);
     if (style.feel === 'swing' && (Math.abs(f - 0.5) < 0.01 || Math.abs(f - 2 / 3) < 0.01)) return Math.floor(t) + sw;
@@ -328,7 +329,8 @@ export function arrangeChorus(input: ArrangeInput, state: ArrangeState): Arrange
     const slice = (state.barCount % patBars) * dr.grid;
     for (const [lane, str] of Object.entries(pat)) {
       if (lane === 'w' || typeof str !== 'string') continue;
-      const voice = lane as DrumVoice;
+      // with brushes, the snare lane is played as brush taps
+      const voice = (dr.brushes && lane === 'snare' ? 'brushTap' : lane) as DrumVoice;
       for (let rep = 0; rep * styleBeats < bar.beats; rep++) {
         for (let p = 0; p < dr.grid; p++) {
           const ch = str[slice + p];
