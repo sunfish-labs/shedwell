@@ -255,6 +255,10 @@ export function parseIrealMusic(music: string, warn: (m: string) => void = () =>
 
   // Drop trailing empty measures, then convert cells to beat slots.
   while (drafts.length && !hasContent(drafts[drafts.length - 1]) && !drafts[drafts.length - 1].section) drafts.pop();
+  // The format has only letter sections; "*C" on the bar that carries the coda sign is the coda section.
+  for (const d of drafts) if (d.section === 'C' && d.coda) d.section = 'Coda';
+  // Export opens every chart with "["; a double bar before the first measure carries no meaning.
+  if (drafts[0]?.barStart === '||') delete drafts[0].barStart;
   meter = firstTime || '4/4';
   const measures: Measure[] = drafts.map((d) => {
     if (d.timeSig) meter = d.timeSig;

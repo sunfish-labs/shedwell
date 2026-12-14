@@ -30,3 +30,12 @@ describe('seed library', () => {
     expect(parseChartText('| C |').errors).toEqual([]);
   });
 });
+
+import { exportIreal, importIreal } from '../music/ireal';
+it('every seed chart survives an irealb round trip unchanged', () => {
+  for (const s of seedSongs()) {
+    const r = importIreal(exportIreal([s])).songs[0];
+    expect(r.measures, s.title).toEqual(s.measures);
+    expect([r.title, r.key, r.style, r.tempo, r.timeSig]).toEqual([s.title, s.key, s.style, s.tempo, s.timeSig]);
+  }
+});

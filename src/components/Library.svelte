@@ -103,14 +103,15 @@
   }
 
   async function onFile(e: Event) {
-    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    const input = e.currentTarget as HTMLInputElement; // currentTarget is null after an await
+    const f = input.files?.[0];
+    input.value = '';
     if (!f) return;
     if (f.size > 20e6) {
       importMsg = 'That file is too large (over 20 MB).';
       return;
     }
     await importText(await f.text());
-    (e.currentTarget as HTMLInputElement).value = '';
   }
 
   async function backup() {
