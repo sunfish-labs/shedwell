@@ -19,24 +19,41 @@ export interface PracticeSession {
   solo?: { step: string; lesson?: string; hitRate: number | null; toneRate: number | null; timingMs: number | null; cents: number | null; passed?: boolean | null };
 }
 
+/** A recording of the player over the band, mixed and kept on this device only (not in backups: too large). */
+export interface Take {
+  id?: number;
+  songId: string;
+  title: string;
+  start: number; // epoch ms
+  seconds: number;
+  tempo: number;
+  key: string; // concert key at the start
+  style: string;
+  blob: Blob;
+}
+
 interface ShedDB extends DBSchema {
   songs: { key: string; value: Song };
   playlists: { key: string; value: Playlist };
   sessions: { key: number; value: PracticeSession; indexes: { bySong: string; byStart: number } };
   meta: { key: string; value: unknown };
+  takes: { key: number; value: Take; indexes: { bySong: string } };
 }
 
 let dbp: Promise<IDBPDatabase<ShedDB>> | null = null;
 
 export function db(): Promise<IDBPDatabase<ShedDB>> {
-  return (dbp ??= openDB<ShedDB>('shedwell', 1, {
-    upgrade(d) {
-      d.createObjectStore('songs', { keyPath: 'id' });
-      d.createObjectStore('playlists', { keyPath: 'id' });
-      const s = d.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true });
-      s.createIndex('bySong', 'songId');
-      s.createIndex('byStart', 'start');
-      d.createObjectStore('meta');
+  return (dbp ??= openDB<ShedDB>('shedwell', 2, {
+    upgrade(d, old) {
+      if (old < 1) {
+        d.createObjectStore('songs', { keyPath: 'id' });
+        d.createObjectStore('playlists', { keyPath: 'id' });
+        const s = d.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true });
+        s.createIndex('bySong', 'songId');
+        s.createIndex('byStart', 'start');
+        d.createObjectStore('meta');
+      }
+      if (old < 2) d.createObjectStore('takes', { keyPath: 'id', autoIncrement: true }).createIndex('bySong', 'songId');
     },
   }));
 }
@@ -62,6 +79,7 @@ export const putSong = async (s: Song) => {
 export const deleteSong = async (id: string) => {
   const d = await db();
   await d.delete('songs', id);
+  for (const k of await d.getAllKeysFromIndex('takes', 'bySong', id)) await d.delete('takes', k);
   for (const p of await d.getAll('playlists')) {
     if (p.songIds.includes(id)) await d.put('playlists', { ...p, songIds: p.songIds.filter((x) => x !== id) });
   }
@@ -74,6 +92,10 @@ export const logSession = async (s: PracticeSession) => {
   if (s.seconds >= 10) await (await db()).add('sessions', s);
 };
 export const allSessions = async () => (await db()).getAll('sessions');
+
+export const addTake = async (t: Take) => (await db()).add('takes', t);
+export const takesFor = async (songId: string) => (await (await db()).getAllFromIndex('takes', 'bySong', songId)).reverse();
+export const deleteTake = async (id: number) => (await db()).delete('takes', id);
 
 export async function getSetting<T>(k: string, fallback: T): Promise<T> {
   const v = await (await db()).get('meta', 'set:' + k);

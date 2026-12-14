@@ -3,13 +3,50 @@
   import { parseKey, preferredTonic, mod, pitchClass } from '../lib/music/notes';
   import { keyShift, INSTRUMENTS, type Instrument } from '../lib/music/transpose';
   import { beatsOf, meters, type Song } from '../lib/music/song';
-  import { app, applyMixer, restartIfPlaying, saveSong, savePractice, savePrefs, togglePlay } from '../lib/state.svelte';
+  import { app, applyMixer, record, restartIfPlaying, saveSong, savePractice, savePrefs, togglePlay } from '../lib/state.svelte';
+  import { deleteTake, takesFor, type Take } from '../lib/data/db';
+  import { getEngine } from '../lib/audio/engine';
+  import { toWav } from '../lib/export/wav';
+  import { download, fileSafe } from '../lib/util/download';
 
   let { song }: { song: Song } = $props();
 
   const barBeats = $derived(beatsOf((app.play.measure >= 0 ? meters(song)[app.play.measure] : null) ?? song.timeSig));
 
-  let sheet = $state<'' | 'tempo' | 'practice' | 'mixer'>('');
+  let sheet = $state<'' | 'tempo' | 'practice' | 'mixer' | 'takes'>('');
+
+  let takes = $state<(Take & { url: string })[]>([]);
+  $effect(() => {
+    void app.takesVersion;
+    const id = song.id;
+    let urls: string[] = [];
+    let dead = false;
+    void takesFor(id).then((ts) => {
+      if (dead) return;
+      takes = ts.map((t) => ({ ...t, url: URL.createObjectURL(t.blob) }));
+      urls = takes.map((t) => t.url);
+      if (!takes.length && sheet === 'takes') sheet = '';
+    });
+    return () => {
+      dead = true;
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    };
+  });
+  const when = (ms: number) => new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  async function saveWav(t: Take) {
+    try {
+      const buf = await getEngine().ctx.decodeAudioData(await t.blob.arrayBuffer());
+      download(`${fileSafe(t.title)}-${new Date(t.start).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.wav`, toWav(buf), 'audio/wav');
+    } catch (err) {
+      alert(`Couldn’t convert this take: ${(err as Error).message}`);
+    }
+  }
+  async function removeTake(t: Take) {
+    if (!confirm(`Delete the take from ${when(t.start)}? This cannot be undone.`)) return;
+    await deleteTake(t.id!);
+    app.takesVersion++;
+  }
   const channels = $derived((app.solo.on ? ['piano', 'bass', 'drums', 'lead'] : ['piano', 'bass', 'drums']) as ('piano' | 'bass' | 'drums' | 'lead')[]);
   const toggle = (s: typeof sheet) => (sheet = sheet === s ? '' : s);
 
@@ -187,10 +224,31 @@
     </div>
   {/if}
 
+  {#if sheet === 'takes'}
+    <div class="sheet" role="dialog" aria-label="Takes">
+      <h3>Takes · kept on this device only, not in backups</h3>
+      <ul class="takes">
+        {#each takes as t (t.id)}
+          <li>
+            <div class="meta"><strong>{when(t.start)}</strong> · {mmss(t.seconds)} · {t.tempo} bpm · {t.key.replace('-', 'm')}</div>
+            <audio controls preload="metadata" src={t.url}></audio>
+            <div class="acts">
+              <button onclick={() => saveWav(t)}>Save WAV</button>
+              <button class="danger" onclick={() => removeTake(t)}>Delete</button>
+            </div>
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+
   <div class="bar">
     <button class="play" class:on={app.play.playing} onclick={() => togglePlay(song)} aria-label={app.play.playing ? 'Stop' : 'Play'}>
       {#if app.play.playing}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" /></svg>
       {:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>{/if}
+    </button>
+    <button class="rec" class:on={app.play.recording} onclick={() => (app.play.recording ? togglePlay(song) : record(song))} aria-label={app.play.recording ? 'Stop recording' : 'Record'} title="Record yourself over the band (headphones recommended)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" /></svg>
     </button>
     <div class="tempo">
       <button class="step" onclick={() => setTempo(song.tempo - 5)} aria-label="Slower">−</button>
@@ -220,10 +278,13 @@
   </div>
   <div class="status" aria-live="polite">
     {#if app.play.playing}
-      {#if app.play.countIn}Count-in…{:else}Chorus {app.play.chorus + 1}{app.practice.allKeys ? '/12' : app.practice.choruses ? `/${app.practice.choruses}` : ''} · {shownKey.replace('-', 'm')}{app.prefs.instrument !== 'C' ? ' concert' : ''}{/if}
+      {#if app.play.recording}<span class="recdot">● Rec</span>&nbsp;·&nbsp;{/if}{#if app.play.countIn}Count-in…{:else}Chorus {app.play.chorus + 1}{app.practice.allKeys ? '/12' : app.practice.choruses ? `/${app.practice.choruses}` : ''} · {shownKey.replace('-', 'm')}{app.prefs.instrument !== 'C' ? ' concert' : ''}{/if}
       <span class="beats" aria-hidden="true">{#each Array(barBeats) as _, i (i)}<i class:on={app.play.beat === i}></i>{/each}</span>
     {:else}
       {app.practice.loop && app.selection ? 'Loop ready · ' : ''}{app.practice.tempoStep ? `+${app.practice.tempoStep} bpm/chorus · ` : ''}{app.practice.allKeys ? 'all 12 keys · ' : app.practice.keyStep ? 'key moves each chorus · ' : ''}<span class="kbd">Space to play</span>
+    {/if}
+    {#if takes.length && !app.play.playing}
+      <button class="loop" class:on={sheet === 'takes'} aria-expanded={sheet === 'takes'} onclick={() => toggle('takes')}>Takes ({takes.length})</button>
     {/if}
     {#if app.selection}
       {@const a = Math.min(app.selection.a, app.selection.b) + 1}
@@ -386,6 +447,72 @@
     font-size: 12px;
     border-radius: 999px;
     padding: 0 10px;
+  }
+  .loop + .loop {
+    margin-left: 6px;
+  }
+  .rec {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: #e5484d;
+    display: grid;
+    place-items: center;
+  }
+  .rec svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+  .rec.on {
+    background: #e5484d;
+    border-color: #e5484d;
+    color: #fff;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.6;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rec.on {
+      animation: none;
+    }
+  }
+  .recdot {
+    color: #e5484d;
+    font-weight: 600;
+  }
+  .takes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .takes li {
+    display: grid;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .takes .meta {
+    font-size: 13px;
+  }
+  .takes audio {
+    width: 100%;
+    height: 36px;
+  }
+  .takes .danger {
+    color: #e5484d;
+  }
+  .takes .acts {
+    display: flex;
+    gap: 8px;
   }
   .loop.on {
     background: var(--accent);

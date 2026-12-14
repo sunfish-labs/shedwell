@@ -10,7 +10,7 @@
   </header>
   <main>
     <p>Shedwell is a practice band for jazz musicians: chord charts with a generated piano, bass and drums rhythm section. It runs in the browser, installs as an app, and works offline.</p>
-    <p><strong>Your data stays on this device.</strong> Charts, playlists and practice history are stored locally in this browser. Nothing is uploaded. Use ⚙ → Export backup to keep a copy.</p>
+    <p><strong>Your data stays on this device.</strong> Charts, playlists, practice history and recorded takes are stored locally in this browser. Nothing is uploaded. Use ⚙ → Export backup to keep a copy.</p>
 
     <h2>Sounds</h2>
     {#each SOUND_CREDITS as c (c.what)}

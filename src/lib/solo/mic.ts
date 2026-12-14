@@ -34,9 +34,7 @@ export class Mic {
       // processing meant for voice calls smears pitch and level; turn it off
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     });
-    const track = this.stream.getAudioTracks()[0];
-    const lat = (track.getSettings() as MediaTrackSettings & { latency?: number }).latency;
-    this.inputLatency = typeof lat === 'number' && lat > 0 && lat < 0.5 ? lat : 0.01;
+    this.inputLatency = inputLatency(this.stream);
     this.src = this.ctx.createMediaStreamSource(this.stream);
     this.analyser = this.ctx.createAnalyser();
     // two periods of the lowest note must fit in half the window
@@ -83,6 +81,12 @@ export class Mic {
     this.stream = null;
     this.running = false;
   }
+}
+
+/** The input latency a mic track reports, or 10 ms when it reports none. */
+export function inputLatency(stream: MediaStream): number {
+  const lat = (stream.getAudioTracks()[0]?.getSettings() as MediaTrackSettings & { latency?: number }).latency;
+  return typeof lat === 'number' && lat > 0 && lat < 0.5 ? lat : 0.01;
 }
 
 /** Median of a list (for latency calibration). */

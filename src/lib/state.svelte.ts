@@ -4,6 +4,7 @@ import { Player, soloLineFor, type PlaySettings } from './audio/player';
 import { learner } from './solo/learners';
 import type { ScaleChoice, SoloLine, Stage, StepId } from './solo/lines';
 import { Mic, median } from './solo/mic';
+import { Recorder, canRecord } from './audio/recorder';
 import { scoreChorus, summarize, type Played, type Summary } from './solo/score';
 import { lessonById, passed } from './solo/course';
 import { midiToFreq } from './music/notes';
@@ -67,7 +68,8 @@ export const app = $state({
   },
   transpose: 0, // soft transposition (semitones) of the open song
   selection: null as { a: number; b: number } | null,
-  play: { playing: false, measure: -1, chorus: 0, semis: 0, tempo: 0, beat: 0, countIn: false, samplesReady: false, bar: -1, beatInBar: 0 },
+  play: { playing: false, measure: -1, chorus: 0, semis: 0, tempo: 0, beat: 0, countIn: false, samplesReady: false, bar: -1, beatInBar: 0, recording: false },
+  takesVersion: 0, // bumped when a take is saved
   solo: { on: false, lesson: '', step: 'guide', stage: 'hear', callResponse: false, learner: 'tenor', names: true, bandBass: false, latencyMs: 0, seed: 1, scale: 'chord' } as SoloPrefs & { on: boolean; lesson: string },
   listen: { on: false, level: 0, midi: null as number | null, error: '', calibrating: false },
   soloRun: { heard: [] as Played[][], settings: null as PlaySettings | null, songId: '', summary: null as Summary | null, passed: null as boolean | null },
@@ -271,6 +273,7 @@ export async function play(song: Song) {
 }
 
 export function stop() {
+  if (app.play.recording) void finishTake();
   const wasPlaying = app.play.playing;
   const at = { chorus: app.play.chorus, bar: app.play.bar, beat: app.play.beatInBar };
   player?.stop();
@@ -297,6 +300,45 @@ export function stop() {
     if (s.seconds >= 10) {
       void store.logSession(s).then(async () => (app.sessions = await store.allSessions()));
     }
+  }
+}
+
+// ---------- recording ----------
+
+let recorder: Recorder | null = null;
+let take: { songId: string; title: string; start: number; tempo: number; key: string; style: string } | null = null;
+
+/** Play the song and record the player over the band. */
+export async function record(song: Song) {
+  if (app.play.playing) stop();
+  if (!canRecord()) return toast('This browser can’t record audio.');
+  const e = getEngine();
+  await e.unlock();
+  recorder ??= new Recorder(e.ctx, e.out);
+  try {
+    await recorder.start(e.latency + app.solo.latencyMs / 1000);
+  } catch (err) {
+    return toast((err as Error).name === 'NotAllowedError' ? 'Microphone access was blocked. Allow it in your browser’s site settings to record.' : `Can’t record: ${(err as Error).message}`);
+  }
+  take = { songId: song.id, title: song.title, start: Date.now(), tempo: song.tempo, key: keyShift(song.key, app.transpose).key, style: song.style };
+  app.play.recording = true;
+  await play(song);
+}
+
+async function finishTake() {
+  app.play.recording = false;
+  const t = take;
+  take = null;
+  const blob = await recorder?.stop();
+  if (!t || !blob) return;
+  const seconds = Math.round((Date.now() - t.start) / 1000);
+  if (seconds < 2) return;
+  try {
+    await store.addTake({ ...t, seconds, blob });
+    app.takesVersion++;
+    toast('Take saved. Find it under Takes.');
+  } catch (err) {
+    toast(`Couldn’t save the take: ${(err as Error).message}`);
   }
 }
 

@@ -152,6 +152,7 @@ function silentWav(): string {
 export class AudioEngine {
   ctx: AudioContext;
   master: GainNode;
+  out: AudioNode; // the final mix, as sent to the speakers
   bus: Record<Inst, GainNode>;
   private muted: Record<Inst, boolean> = { piano: false, bass: false, drums: false, lead: false };
   private volume: Record<MixerChannel, number> = { piano: 0.8, bass: 0.9, drums: 0.75, lead: 0.8, master: 0.9 };
@@ -174,6 +175,7 @@ export class AudioEngine {
     comp.ratio.value = 3;
     this.master = ctx.createGain();
     this.master.connect(comp).connect(ctx.destination);
+    this.out = comp;
     const reverb = ctx.createConvolver();
     reverb.buffer = this.impulse(1.8);
     const wet = ctx.createGain();

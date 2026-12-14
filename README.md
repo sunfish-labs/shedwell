@@ -28,6 +28,8 @@ Your charts and practice history are stored on the device (IndexedDB). Use ⚙ �
   on any chart, written on a treble or bass clef staff for your instrument (saxes, trumpet, clarinet, flute, trombone, bass).
   Hear it / see it / from memory, call and response, a 34-lesson course with progress, and on-device microphone
   feedback on notes, chord tones, timing and tuning (nothing is recorded or uploaded).
+- Record yourself over the band (● next to Play): the take mixes your mic with the band, lined up by the measured
+  latency. Takes stay on the device, listed per chart under **Takes**, with playback and Save WAV. Not in backups.
 - Library with search, tags, playlists, practice stats, backup export/import.
 - Import/export of `irealb://` chart links; export to MIDI, MusicXML and plain chart text.
 - 28 original practice charts (blues in all 12 keys, ii–V–I and turnaround drills, modal vamps, form study).

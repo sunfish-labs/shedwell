@@ -43,6 +43,10 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   input/output latency estimates are rough. Without headphones the mic also hears the band.
   The timing offset figure and the calibration routine have not been checked against a known offset.
   iOS Safari microphone behaviour is untested.
+- **Recording is checked only with a synthetic mic in desktop Chrome**, which confirmed save, playback, Save WAV, delete and the
+  database upgrade from version 1. The band/mic alignment uses the same latency maths as the solo mic but hasn't been measured
+  on a real take. The band/horn balance is fixed (band at 0.7, mic raw). iOS Safari recording (AAC, and the audio
+  route change when the mic opens) is untested.
 - **Solo lines are generated, not composed.** The 23 licks are original; the rest follows rules. A player should
   review the lines by ear, especially enclosure spellings in sharp keys.
 
@@ -72,7 +76,7 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
 4. Smarter voicings: optional upper-structure triads and So What/quartal voicings per style; a voicing-density setting.
 5. Phone editing: swipe between bars on the keypad and a long-press menu on a bar (copy/paste/insert).
 6. Capacitor iOS shell with a `.playback` audio session and background playback (NATIVE_PLAN.md steps 1–2).
-7. Audio export (render choruses with OfflineAudioContext to WAV/M4A) and PDF chart export (v2 items in SPEC).
+7. Band-only audio export (render choruses with OfflineAudioContext to WAV/M4A) and PDF chart export (v2 items in SPEC).
 8. Playwright end-to-end tests in CI (GitHub Actions) for import, edit, play and offline, plus auto-deploy to Pages.
 9. More styles as data files: shuffle, 2-feel ballad, Afro-Cuban 6/8, gospel, and a style editor UI.
 10. Help screen and first-run tour; accessibility audit with VoiceOver/TalkBack (chart grid navigation, live regions).
