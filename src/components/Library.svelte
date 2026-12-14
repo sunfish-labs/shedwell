@@ -203,7 +203,7 @@
 
     <a class="learncard" href="#/learn">
       <strong>Learn to solo</strong>
-      <span>{soloDone ? `${soloDone} of ${LESSONS.length} lessons done · continue` : 'Seven steps from roots to your own solo, with mic feedback'} ›</span>
+      <span>{soloDone ? `${soloDone} of ${LESSONS.length} lessons done · continue` : 'Eight steps from roots to your own solo, with mic feedback'} ›</span>
     </a>
 
     <section class="stats" aria-label="Practice this week">

@@ -3,13 +3,21 @@
 
 import { rng, buildSegments, type BarMarker } from '../audio/arranger';
 import { family, intervals, parseChord, spellChordTone, type Chord } from '../music/chord';
-import { mod, noteName, parseNote, pcName, pitchClass, shiftSpelled } from '../music/notes';
-import { suggestScales } from '../music/scales';
+import { keyPrefersFlats, mod, noteName, parseKey, parseNote, pcName, pitchClass, shiftSpelled } from '../music/notes';
+import { SCALES, suggestScales } from '../music/scales';
 import { NC, type Song } from '../music/song';
 import { learner, window } from './learners';
 import { LICKS, type Lick } from './licks';
 
-export type StepId = 'roots' | 'guide' | 'arp' | 'approach' | 'enclose' | 'licks' | 'free';
+export type StepId = 'roots' | 'guide' | 'arp' | 'scales' | 'approach' | 'enclose' | 'licks' | 'free';
+/** Scales step: one scale for the whole key, or the usual scale of each chord. */
+export type ScaleChoice = 'chord' | 'blues' | 'minPent' | 'majPent';
+export const SCALE_CHOICES: { id: ScaleChoice; label: string }[] = [
+  { id: 'chord', label: 'Scale per chord' },
+  { id: 'blues', label: 'Blues scale' },
+  { id: 'minPent', label: 'Minor pentatonic' },
+  { id: 'majPent', label: 'Major pentatonic' },
+];
 export type Stage = 'hear' | 'see' | 'hide';
 export type Role = 'root' | 'third' | 'fifth' | 'seventh' | 'tension' | 'approach' | 'scale';
 
@@ -17,10 +25,11 @@ export const STEPS: { id: StepId; name: string; short: string; how: string }[] =
   { id: 'roots', name: '1 · Roots', short: 'Roots', how: 'The root of each chord: feel where the harmony moves.' },
   { id: 'guide', name: '2 · Guide tones', short: 'Guide tones', how: '3rds and 7ths. They move by a half step or hold.' },
   { id: 'arp', name: '3 · Arpeggios', short: 'Arpeggios', how: 'Up or down the chord (1 3 5 7) in quarters, from the nearest note.' },
-  { id: 'approach', name: '4 · Approach notes', short: 'Approach', how: 'Chord tones on beats 1 and 3, each reached from a half step away.' },
-  { id: 'enclose', name: '5 · Enclosures', short: 'Enclosures', how: 'Scale note above, half step below, then land on the chord tone.' },
-  { id: 'licks', name: '6 · Licks', short: 'Licks', how: 'Short phrases with space. Copy by ear, then take them to every key.' },
-  { id: 'free', name: '7 · Free with a rule', short: 'Free', how: 'Your solo, with one rule per chorus.' },
+  { id: 'scales', name: '4 · Scales', short: 'Scales', how: 'Eighth-note runs on the scale, landing on a chord tone at each change.' },
+  { id: 'approach', name: '5 · Approach notes', short: 'Approach', how: 'Chord tones on beats 1 and 3, each reached from a half step away.' },
+  { id: 'enclose', name: '6 · Enclosures', short: 'Enclosures', how: 'Scale note above, half step below, then land on the chord tone.' },
+  { id: 'licks', name: '7 · Licks', short: 'Licks', how: 'Short phrases with space. Copy by ear, then take them to every key.' },
+  { id: 'free', name: '8 · Free with a rule', short: 'Free', how: 'Your solo, with one rule per chorus.' },
 ];
 
 export interface LineNote {
@@ -41,6 +50,18 @@ export interface SoloLine {
   rule: Rule | null; // free step
   chords: { t: number; dur: number; sym: string; bar: number }[]; // harmony, split at bar lines
   key: string; // sounding key of this chorus
+  scales: ScaleSpan[]; // the scale to think in, per chord (scales step and scale rules)
+}
+
+export interface ScaleSpan {
+  t: number;
+  dur: number;
+  bar: number;
+  sym: string; // chord
+  name: string; // e.g. "Mixolydian", "Blues scale"
+  root: string; // concert spelling
+  names: string[]; // concert spelling, ascending from the root
+  pcs: number[];
 }
 
 export interface Rule {
@@ -58,6 +79,8 @@ export const RULES: Rule[] = [
   { id: 'octave', text: 'Stay within one octave.' },
   { id: 'space', text: 'At most six notes per four bars.' },
   { id: 'eighths', text: 'Eighth notes only, in phrases of four bars or less.' },
+  { id: 'bluesOnly', text: 'Blues scale of the key only.' },
+  { id: 'pent', text: 'Pentatonic of each chord; land on its 3rd.' },
   { id: 'echo', text: 'A two-bar idea, then repeat it with one note changed.' },
 ];
 
@@ -66,6 +89,7 @@ export interface LineOpts {
   learner: string;
   seed: number;
   callResponse?: boolean;
+  scale?: ScaleChoice;
 }
 
 interface Piece {
@@ -154,6 +178,40 @@ function scaleOf(p: Piece): number[] {
   return s ? s.scale.steps.map((x) => mod(pitchClass(p.c.root) + x, 12)) : pcsOf(p.c, chordTones(p.c));
 }
 
+const KEY_SCALE = { blues: SCALES.blues, minPent: SCALES.minPent, majPent: SCALES.majPent };
+// letters above the root for each interval in these scales (the blue note is a ♯4, or ♭5 where ♯4 would be E♯/B♯)
+const LETTER = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+
+/** One scale for the whole key: blues and minor pentatonic on the tonic; major pentatonic on the major tonic (relative major in a minor key). */
+export function keyScale(key: string, choice: Exclude<ScaleChoice, 'chord'>): Omit<ScaleSpan, 't' | 'dur' | 'bar' | 'sym'> {
+  const k = parseKey(key);
+  const tonic = parseNote(k.tonic)!;
+  const root = choice === 'majPent' && k.minor ? shiftSpelled(tonic, 2, 3) : tonic;
+  const flats = keyPrefersFlats(k);
+  const def = KEY_SCALE[choice];
+  const names = def.steps.map((iv) => {
+    let s = shiftSpelled(root, LETTER[iv], iv);
+    if (iv === 6 && /^(E#|B#)$/.test(noteName(s))) s = shiftSpelled(root, 4, 6);
+    const n = noteName(s);
+    return Math.abs(s.acc) > 1 || /^(E#|B#|Cb|Fb)$/.test(n) ? pcName(mod(pitchClass(noteName(root)) + iv, 12), flats) : n;
+  });
+  return { name: choice === 'blues' ? 'Blues scale' : def.name, root: noteName(root), names, pcs: def.steps.map((iv) => mod(pitchClass(noteName(root)) + iv, 12)) };
+}
+
+function chordScale(p: Piece): Omit<ScaleSpan, 't' | 'dur' | 'bar' | 'sym'> {
+  const s = suggestScales(p.c, p.next)[0];
+  const steps = s ? s.scale.steps : chordTones(p.c);
+  const pcs = steps.map((x) => mod(pitchClass(p.c.root) + x, 12));
+  return { name: s?.scale.name ?? 'Chord tones', root: p.c.root, names: pcs.map((pc) => spellChordTone(p.c, pc)), pcs };
+}
+
+/** Major pentatonic on the root, or minor pentatonic on minor-third chords: always contains the 3rd. */
+function pentScale(p: Piece): Omit<ScaleSpan, 't' | 'dur' | 'bar' | 'sym'> {
+  const def = ['min', 'hdim', 'minmaj'].includes(family(p.c.q)) ? SCALES.minPent : SCALES.majPent;
+  const pcs = def.steps.map((x) => mod(pitchClass(p.c.root) + x, 12));
+  return { name: def.name, root: p.c.root, names: pcs.map((pc) => spellChordTone(p.c, pc)), pcs };
+}
+
 /** Generate the practice line for one chorus. `song` is already in the sounding key. */
 export function soloLine(song: Song, order: number[], opts: LineOpts): SoloLine {
   const L = learner(opts.learner);
@@ -165,6 +223,9 @@ export function soloLine(song: Song, order: number[], opts: LineOpts): SoloLine 
   let prev = center;
 
   const step = opts.step === 'free' && opts.callResponse ? 'licks' : opts.step;
+  const choice = opts.scale ?? 'chord';
+  const ks = choice === 'chord' ? null : keyScale(song.key, choice);
+  const scales: ScaleSpan[] = ps.map((p) => ({ t: p.t, dur: p.dur, bar: p.bar, sym: p.sym, ...(ks ?? chordScale(p)) }));
 
   if (step === 'roots') {
     for (const p of ps)
@@ -204,6 +265,42 @@ export function soloLine(song: Song, order: number[], opts: LineOpts): SoloLine 
         i += dir;
       }
     }
+  } else if (step === 'scales') {
+    let dir = 1;
+    ps.forEach((p, i) => {
+      const sc = scales[i];
+      const ladder: number[] = [];
+      for (let m = lo; m <= hi; m++) if (sc.pcs.includes(mod(m, 12))) ladder.push(m);
+      const tones = pcsOf(p.c, chordTones(p.c)).filter((pc) => sc.pcs.includes(pc));
+      // land on a chord tone the scale contains, a step from where the run left off
+      const target = near(tones.length ? tones : sc.pcs, prev + dir, notes.length ? prev : undefined);
+      const spell = (n: LineNote) => {
+        if (ks) n.name = ks.names[ks.pcs.indexOf(mod(n.midi, 12))];
+        return n;
+      };
+      const firstInBar = p.t === bars[p.bar].t;
+      if (p.bar % 4 === 3 && bars[p.bar].beats >= 4) {
+        // breathe at the end of each four-bar phrase: a half note, then rest
+        if (firstInBar) {
+          notes.push(spell(note(p, p.t, 2, target)));
+          prev = target;
+        }
+        return;
+      }
+      notes.push(spell(note(p, p.t, Math.min(1, p.dur), target)));
+      prev = target;
+      let k = ladder.indexOf(target);
+      if (ladder[k] > center + 6) dir = -1;
+      else if (ladder[k] < center - 6) dir = 1;
+      else if (r() < 0.4) dir = -dir;
+      const run = Math.round((p.dur - 1) * 2);
+      for (let j = 0; j < run; j++) {
+        if (ladder[k + dir] === undefined || (j === Math.floor(run / 2) && r() < 0.3)) dir = -dir;
+        k += dir;
+        notes.push(spell(note(p, p.t + 1 + j * 0.5, 0.5, ladder[k])));
+        prev = ladder[k];
+      }
+    });
   } else if (step === 'approach') {
     // one slot per beat; targets on each chord change and on beat 3 of a long chord
     const slots: { t: number; p: Piece; target: boolean }[] = [];
@@ -289,7 +386,12 @@ export function soloLine(song: Song, order: number[], opts: LineOpts): SoloLine 
   }
   if (opts.step === 'free' && !opts.callResponse) out = [];
   const rule = opts.step === 'free' ? RULES[Math.floor(r() * RULES.length)] : null;
-  return { notes: out, bars, length, respond, rule, chords: ps.map((p) => ({ t: p.t, dur: p.dur, sym: p.sym, bar: p.bar })), key: song.key };
+  // a scale rule shows its scale in the strip
+  if (rule?.id === 'bluesOnly') {
+    const b = keyScale(song.key, 'blues');
+    scales.forEach((s) => Object.assign(s, b));
+  } else if (rule?.id === 'pent') scales.forEach((s, i) => Object.assign(s, pentScale(ps[i])));
+  return { notes: out, bars, length, respond, rule, chords: ps.map((p) => ({ t: p.t, dur: p.dur, sym: p.sym, bar: p.bar })), key: song.key, scales };
 }
 
 /** Spell passing notes from the note they lead into (G♯ up to A, B♭ down to A), never E♯/B♯/C♭/F♭. */

@@ -171,3 +171,63 @@ describe('written parts', () => {
     expect(staffStep('E', 64)).toEqual({ step: 30, acc: 0 });
   });
 });
+
+import { keyScale } from './lines';
+import { checkRule } from './score';
+describe('scales step', () => {
+  const sc = (step: StepId, song: typeof blues, scale: 'chord' | 'blues' | 'minPent' | 'majPent', seed = 1, learnerId = 'tenor') =>
+    soloLine(song, unroll(song), { step, learner: learnerId, seed, scale });
+  it('spells key scales readably', () => {
+    expect(keyScale('F', 'blues').names).toEqual(['F', 'Ab', 'Bb', 'B', 'C', 'Eb']);
+    expect(keyScale('Bb', 'blues').names).toEqual(['Bb', 'Db', 'Eb', 'E', 'F', 'Ab']);
+    expect(keyScale('F#', 'blues').names).toEqual(['F#', 'A', 'B', 'C', 'C#', 'E']);
+    expect(keyScale('C-', 'majPent').names).toEqual(['Eb', 'F', 'G', 'Bb', 'C']);
+    expect(keyScale('F', 'majPent').names).toEqual(['F', 'G', 'A', 'C', 'D']);
+  });
+  it('key-scale runs stay in the scale, step through it, and land on chord tones', () => {
+    for (const choice of ['blues', 'minPent', 'majPent'] as const)
+      for (const seed of [1, 2, 3])
+        for (const l of ['tenor', 'alto', 'bass', 'trombone']) {
+          const ln = sc('scales', blues, choice, seed, l);
+          const pcs = keyScale('F', choice).pcs;
+          const names = keyScale('F', choice).names;
+          for (const n of ln.notes) {
+            expect(pcs).toContain(mod(n.midi, 12));
+            expect(names).toContain(n.name);
+          }
+          for (const c of ln.chords) {
+            const first = ln.notes.find((n) => Math.abs(n.t - c.t) < 1e-9);
+            if (!first) continue; // resting
+            const tones = chordPitchClasses(parseChord(c.sym)!).filter((pc) => pcs.includes(pc));
+            if (tones.length) expect(tones, `${choice} ${c.sym}`).toContain(mod(first.midi, 12));
+          }
+          // within a chord, consecutive notes are scale neighbours: no leap bigger than a 4th
+          for (let i = 1; i < ln.notes.length; i++)
+            if (ln.notes[i].chord === ln.notes[i - 1].chord && ln.notes[i].dur === 0.5) expect(Math.abs(ln.notes[i].midi - ln.notes[i - 1].midi)).toBeLessThanOrEqual(5);
+        }
+  });
+  it('per-chord runs use each chord’s scale, and the strip lists it', () => {
+    const ln = sc('scales', twoFive, 'chord');
+    for (const n of ln.notes) expect(ln.scales.find((s) => n.t >= s.t && n.t < s.t + s.dur)!.pcs).toContain(mod(n.midi, 12));
+    expect(ln.scales.find((s) => s.sym === 'A7')!.name).toMatch(/Phrygian dominant/); // A7 going to Dm7
+    expect(ln.scales[0]).toMatchObject({ sym: 'Dm7', name: 'Dorian', names: ['D', 'E', 'F', 'G', 'A', 'B', 'C'] });
+    expect(ln.scales[1]).toMatchObject({ sym: 'G7', name: 'Mixolydian' });
+  });
+  it('leaves a breath at the end of each four-bar phrase', () => {
+    const ln = sc('scales', blues, 'blues');
+    for (const b of [3, 7, 11]) expect(ln.notes.filter((n) => n.bar === b).map((n) => n.dur)).toEqual([2]);
+  });
+  it('judges the scale rules', () => {
+    let ln = sc('free', blues, 'chord', 1);
+    let seed = 1;
+    while (ln.rule?.id !== 'bluesOnly') ln = sc('free', blues, 'chord', ++seed);
+    expect(ln.scales[0].name).toBe('Blues scale');
+    const play = (midis: number[]) => midis.map((m, i) => ({ on: i, off: i + 0.9, midi: m, cents: 0 }));
+    expect(checkRule(ln, play([65, 68, 70, 71, 72, 75, 77])).ok).toBe(true); // F blues
+    expect(checkRule(ln, play([65, 67, 69, 71, 73, 74, 76])).ok).toBe(false);
+    seed = 1;
+    while (ln.rule?.id !== 'pent') ln = sc('free', blues, 'chord', ++seed);
+    expect(ln.scales.find((s) => s.sym === 'Cm7')!.name).toBe('Minor pentatonic');
+    expect(ln.scales[0].names).toEqual(['F', 'G', 'A', 'C', 'D']);
+  });
+});

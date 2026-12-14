@@ -167,6 +167,23 @@ export function checkRule(line: SoloLine, notes: Played[]): { text: string; ok: 
       const short = notes.filter((n) => n.off - n.on <= 0.75).length;
       return { text, ok: short / notes.length >= 0.7, detail: `${pct(short, notes.length)}% of your notes were eighths or shorter.` };
     }
+    case 'bluesOnly':
+    case 'pent': {
+      const inScale = solid.filter((n) => {
+        const s = line.scales.find((x) => n.on >= x.t - 0.25 && n.on < x.t + x.dur - 0.25);
+        return !s || s.pcs.includes(mod(n.midi, 12));
+      }).length;
+      const okScale = inScale / Math.max(1, solid.length) >= 0.85;
+      const scaleText = `${pct(inScale, solid.length)}% of your notes were in the scale`;
+      if (rule.id === 'bluesOnly') return { text, ok: okScale, detail: `${scaleText}.` };
+      const changes = line.chords.filter((c, i) => i === 0 || line.chords[i - 1].sym !== c.sym);
+      const good = changes.filter((c) => {
+        const ch = parseChord(c.sym);
+        const third = ch && mod(pitchClass(ch.root) + guideTones(ch)[0], 12);
+        return notes.some((n) => n.on >= c.t - 0.5 && n.on <= c.t + 1 && mod(n.midi, 12) === third);
+      }).length;
+      return { text, ok: okScale && good / Math.max(1, changes.length) >= 0.5, detail: `${scaleText}; you landed on ${good} of ${changes.length} thirds.` };
+    }
     default:
       return { text, ok: null, detail: 'The microphone cannot judge this one: listen back and decide.' };
   }

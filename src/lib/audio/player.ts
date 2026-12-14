@@ -8,7 +8,7 @@ import { transposeSong } from '../music/transpose';
 import { arrangeChorus, countIn, newState, type ArrangeState, type NoteEvent } from './arranger';
 import type { AudioEngine } from './engine';
 import { getStyle, swingAt } from './styles';
-import { soloLine, type SoloLine, type Stage, type StepId } from '../solo/lines';
+import { soloLine, type ScaleChoice, type SoloLine, type Stage, type StepId } from '../solo/lines';
 import { learner } from '../solo/learners';
 
 export const LOOKAHEAD = 0.12; // seconds scheduled ahead of the audio clock
@@ -36,6 +36,7 @@ export interface SoloSettings {
   learner: string;
   seed: number;
   dropBass: boolean; // the learner plays bass: the band's bass sits out
+  scale?: ScaleChoice;
 }
 
 /** The practice line for one chorus, in the sounding key (pure; the view and the scorer use the same one). */
@@ -48,6 +49,7 @@ export function soloLineFor(song: Song, s: PlaySettings, i: number): SoloLine | 
     learner: s.solo.learner,
     seed: s.solo.seed + i,
     callResponse: s.solo.callResponse,
+    scale: s.solo.scale,
   });
 }
 

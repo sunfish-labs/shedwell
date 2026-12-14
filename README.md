@@ -24,9 +24,9 @@ Your charts and practice history are stored on the device (IndexedDB). Use âš™ â
 - Practice: tempo and tap tempo, swing feel, count-in, choruses, loop a selection, tempo increase per chorus,
   key change per chorus or through all 12 keys, mixer, playing-bar highlight (can be hidden).
 - Chord help: piano and guitar diagrams and scale suggestions for every chord.
-- Learn to solo: a 7-step ladder (roots, guide tones, arpeggios, approach notes, enclosures, licks, free with a rule)
+- Learn to solo: an 8-step ladder (roots, guide tones, arpeggios, scales, approach notes, enclosures, licks, free with a rule)
   on any chart, written on a treble or bass clef staff for your instrument (saxes, trumpet, clarinet, flute, trombone, bass).
-  Hear it / see it / from memory, call and response, a 28-lesson course with progress, and on-device microphone
+  Hear it / see it / from memory, call and response, a 34-lesson course with progress, and on-device microphone
   feedback on notes, chord tones, timing and tuning (nothing is recorded or uploaded).
 - Library with search, tags, playlists, practice stats, backup export/import.
 - Import/export of `irealb://` chart links; export to MIDI, MusicXML and plain chart text.

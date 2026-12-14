@@ -19,7 +19,7 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
 - **Practice tools.** Tempo, tap tempo, count-in, choruses (or endless), loop a selection, +bpm per chorus,
   key change per chorus or all 12 keys, swing feel (straight to hard triplet), mixer with mute and volume,
   hideable marker, Media Session controls, and the screen stays awake while playing.
-- **Learn to solo.** Line generator for 7 steps across 10 instruments (range, spelling, written parts and
+- **Learn to solo.** Line generator for 8 steps (now with blues, pentatonic and per-chord scales) across 10 instruments (range, spelling, written parts and
   consonance unit-tested), sax (or bass) lead voice with swing, call and response, treble/bass clef staff with
   beams, accidentals, rests and live note colouring, a 5-unit course with pass rules and saved progress.
   Microphone: YIN pitch detection and note segmentation are unit-tested (including a 41 Hz bass E and a weak

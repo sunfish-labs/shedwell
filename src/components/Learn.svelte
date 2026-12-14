@@ -23,7 +23,7 @@
   </header>
   <main>
     <p class="intro">
-      Seven steps from roots to your own solo, written for your instrument. <b>Hear</b> each line, <b>read</b> it, then play it
+      Eight steps from roots to your own solo, written for your instrument. <b>Hear</b> each line, <b>read</b> it, then play it
       <b>from memory</b>. Turn on the mic for feedback on notes, timing and tuning.
     </p>
     <label class="who">I play

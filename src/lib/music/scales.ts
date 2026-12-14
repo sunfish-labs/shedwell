@@ -81,6 +81,7 @@ export function suggestScales(c: Chord, next?: Chord | null): Suggestion[] {
     case 'dom': {
       if (q.alt) return [{ scale: SCALES.altered, why: 'Altered dominant: ♭9 ♯9 ♯11 ♭13' }, { scale: SCALES.halfWhole, why: 'Diminished color with natural 5th' }];
       if (has('b9') && has('b13')) return [{ scale: SCALES.phrygDom, why: '♭9 and ♭13 in the chord' }, { scale: SCALES.altered, why: 'More tension' }];
+      if (has('b9') && !has('#9') && resolvesToMinor) return [{ scale: SCALES.phrygDom, why: 'V7♭9 going to minor: harmonic minor from the i' }, { scale: SCALES.halfWhole, why: '♭9 with natural 13' }];
       if (has('b9') || has('#9')) return [{ scale: SCALES.halfWhole, why: '♭9/♯9 with natural 13' }, { scale: SCALES.altered, why: 'With ♭13 instead' }];
       if (has('#11') || q.fifth === 'b') return [{ scale: SCALES.lydianDom, why: '♯11 on a dominant' }, { scale: SCALES.wholeTone, why: 'If the 5th is also altered' }];
       if (has('b13') || q.fifth === '#') return [{ scale: SCALES.wholeTone, why: 'Raised 5th / ♭13' }, { scale: SCALES.mixob6, why: '♭13 with natural 9' }];

@@ -2,7 +2,7 @@
 import { getEngine } from './audio/engine';
 import { Player, soloLineFor, type PlaySettings } from './audio/player';
 import { learner } from './solo/learners';
-import type { SoloLine, Stage, StepId } from './solo/lines';
+import type { ScaleChoice, SoloLine, Stage, StepId } from './solo/lines';
 import { Mic, median } from './solo/mic';
 import { scoreChorus, summarize, type Played, type Summary } from './solo/score';
 import { lessonById, passed } from './solo/course';
@@ -39,6 +39,7 @@ export interface SoloPrefs {
   bandBass: boolean; // for bass players: keep the band's bass playing
   latencyMs: number; // microphone timing calibration
   seed: number; // which variation of the line
+  scale: ScaleChoice; // scales step
 }
 
 export interface LessonProgress {
@@ -67,7 +68,7 @@ export const app = $state({
   transpose: 0, // soft transposition (semitones) of the open song
   selection: null as { a: number; b: number } | null,
   play: { playing: false, measure: -1, chorus: 0, semis: 0, tempo: 0, beat: 0, countIn: false, samplesReady: false, bar: -1, beatInBar: 0 },
-  solo: { on: false, lesson: '', step: 'guide', stage: 'hear', callResponse: false, learner: 'tenor', names: true, bandBass: false, latencyMs: 0, seed: 1 } as SoloPrefs & { on: boolean; lesson: string },
+  solo: { on: false, lesson: '', step: 'guide', stage: 'hear', callResponse: false, learner: 'tenor', names: true, bandBass: false, latencyMs: 0, seed: 1, scale: 'chord' } as SoloPrefs & { on: boolean; lesson: string },
   listen: { on: false, level: 0, midi: null as number | null, error: '', calibrating: false },
   soloRun: { heard: [] as Played[][], settings: null as PlaySettings | null, songId: '', summary: null as Summary | null, passed: null as boolean | null },
   progress: {} as Record<string, LessonProgress>,
@@ -225,6 +226,7 @@ export function playSettings(song: Song): PlaySettings {
           callResponse: app.solo.callResponse,
           learner: app.solo.learner,
           seed: app.solo.seed,
+          scale: app.solo.scale,
           dropBass: learner(app.solo.learner).lead === 'bass' && !app.solo.bandBass,
         }
       : null,
@@ -275,6 +277,7 @@ export function stop() {
   cancelAnimationFrame(raf);
   app.play.playing = false;
   const solo = wasPlaying ? finishSolo(at) : null;
+  app.soloRun.settings = null; // scored: the panel previews the current settings again
   void holdScreen(false);
   app.play.measure = -1;
   app.play.bar = -1;
@@ -436,7 +439,7 @@ export async function startLesson(id: string) {
     return;
   }
   stop();
-  Object.assign(app.solo, { on: true, lesson: id, step: l.step, stage: l.stage, callResponse: !!l.callResponse });
+  Object.assign(app.solo, { on: true, lesson: id, step: l.step, stage: l.stage, callResponse: !!l.callResponse, ...(l.scale ? { scale: l.scale } : {}) });
   app.prefs.instrument = learner(app.solo.learner).inst; // chart in the soloist's key, like the staff
   void savePrefs();
   Object.assign(app.practice, { choruses: l.choruses, allKeys: !!l.allKeys, keyStep: 0, tempoStep: 0, loop: false });

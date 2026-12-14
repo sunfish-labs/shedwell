@@ -2,7 +2,7 @@
   import SoloStaff from './SoloStaff.svelte';
   import { app, calibrate, markLessonDone, restartIfPlaying, runLine, saveSolo, savePrefs, startLesson, stopListening, toggleListen } from '../lib/state.svelte';
   import { LEARNERS, learner } from '../lib/solo/learners';
-  import { STEPS, type Stage, type StepId } from '../lib/solo/lines';
+  import { SCALE_CHOICES, STEPS, type ScaleChoice, type Stage, type StepId } from '../lib/solo/lines';
   import { scoreChorus } from '../lib/solo/score';
   import { writtenLine } from '../lib/solo/written';
   import { lessonById, nextLesson, passText } from '../lib/solo/course';
@@ -23,7 +23,7 @@
   // recompute when the settings or run change
   const line = $derived.by(() => {
     void app.soloRun.settings;
-    void [app.solo.step, app.solo.learner, app.solo.seed, app.solo.callResponse, app.transpose, song.measures, app.practice.allKeys, app.practice.keyStep];
+    void [app.solo.step, app.solo.scale, app.solo.learner, app.solo.seed, app.solo.callResponse, app.transpose, song.measures, app.practice.allKeys, app.practice.keyStep];
     return runLine(song, chorus);
   });
   const written = $derived(line ? writtenLine(line, L) : null);
@@ -37,6 +37,16 @@
     line?.notes.map((n, i) => (score?.hits[i] ? 'hit' : score && now !== null && n.t + n.dur + 0.5 < now ? 'miss' : null)) ?? [],
   );
 
+  // the scale strip: where the playhead is, or the first chord on screen when stopped
+  const showScale = $derived(app.solo.step === 'scales' || line?.rule?.id === 'bluesOnly' || line?.rule?.id === 'pent');
+  const scaleNow = $derived.by(() => {
+    if (!written || !line || !showScale) return null;
+    const at = now ?? line.bars[row * perRow]?.t ?? 0;
+    const s = written.scales.find((x) => at >= x.t - 1e-9 && at < x.t + x.dur - 1e-9) ?? written.scales[0];
+    return s ?? null;
+  });
+  const pretty = (s: string) => s.replace('#', '♯').replace(/(?<=.)b/, '♭');
+
   const heardName = $derived.by(() => {
     if (app.listen.midi === null) return null;
     const m = Math.round(app.listen.midi);
@@ -44,7 +54,7 @@
     return { name: pcName(mod(w, 12), true).replace('b', '♭'), cents: Math.round((app.listen.midi - m) * 100) };
   });
 
-  function set<K extends 'step' | 'stage' | 'learner'>(k: K, v: (typeof app.solo)[K]) {
+  function set<K extends 'step' | 'stage' | 'learner' | 'scale'>(k: K, v: (typeof app.solo)[K]) {
     app.solo[k] = v;
     if (k === 'learner') {
       app.prefs.instrument = learner(v as string).inst;
@@ -82,6 +92,11 @@
     <select aria-label="Step" value={app.solo.step} onchange={(e) => set('step', e.currentTarget.value as StepId)}>
       {#each STEPS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
+    {#if app.solo.step === 'scales'}
+      <select aria-label="Scale" value={app.solo.scale} onchange={(e) => set('scale', e.currentTarget.value as ScaleChoice)}>
+        {#each SCALE_CHOICES as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
+      </select>
+    {/if}
     <div class="seg" role="radiogroup" aria-label="How much help">
       {#each [['hear', 'Hear it'], ['see', 'See it'], ['hide', 'Hide it']] as [v, label] (v)}
         <button role="radio" aria-checked={app.solo.stage === v} class:on={app.solo.stage === v} disabled={app.solo.step === 'free'} onclick={() => set('stage', v as Stage)}>{label}</button>
@@ -127,6 +142,13 @@
         <button onclick={() => (page = Math.min(rows - 1, row + 2))} disabled={row + 2 >= rows} aria-label="Later bars">›</button>
       </div>
     {/if}
+  {/if}
+
+  {#if scaleNow}
+    <p class="scale" aria-live="off">
+      {#if (app.solo.step === 'scales' && app.solo.scale === 'chord') || line?.rule?.id === 'pent'}<b>{pretty(scaleNow.sym)}</b>&nbsp;{/if}{scaleNow.name}:
+      {#each scaleNow.names as n, i (i)}<span>{pretty(n)}</span>{/each}
+    </p>
   {/if}
 
   <div class="mic">
@@ -284,6 +306,20 @@
     width: 34px;
     font-size: 18px;
     padding: 0;
+  }
+  .scale {
+    margin: 2px 0 6px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--sel);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+  }
+  .scale span {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
   .mic {
     display: flex;
