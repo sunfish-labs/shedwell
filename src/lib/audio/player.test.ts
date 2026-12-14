@@ -67,3 +67,11 @@ describe('scheduler timing', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('intro handling', () => {
+  it('plays the intro only on the first chorus', () => {
+    const s = parseChartText('[Intro] C | G7 || [A] C | F | G7 | C |]').song;
+    expect(chorusOrder(s, base, 0, 3)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(chorusOrder(s, base, 1, 3)).toEqual([2, 3, 4, 5]);
+  });
+});

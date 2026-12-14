@@ -64,7 +64,14 @@ export function chorusOrder(song: Song, s: PlaySettings, i: number, total: numbe
     const a = Math.max(0, Math.min(s.loop.start, s.loop.end));
     const b = Math.min(song.measures.length - 1, Math.max(s.loop.start, s.loop.end));
     order = Array.from({ length: b - a + 1 }, (_, k) => a + k);
-  } else order = unroll(song, i === total - 1);
+  } else {
+    order = unroll(song, i === total - 1);
+    // an intro is played once, on the first chorus
+    if (i > 0 && song.measures[0]?.section?.toLowerCase() === 'intro') {
+      const end = song.measures.findIndex((m, k) => k > 0 && m.section);
+      if (end > 0) order = order.filter((k) => k >= end);
+    }
+  }
   if (i === 0 && s.startMeasure > 0 && !s.loop) {
     const k = order.indexOf(s.startMeasure);
     if (k > 0) order = order.slice(k);
