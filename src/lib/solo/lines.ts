@@ -14,13 +14,13 @@ export type Stage = 'hear' | 'see' | 'hide';
 export type Role = 'root' | 'third' | 'fifth' | 'seventh' | 'tension' | 'approach' | 'scale';
 
 export const STEPS: { id: StepId; name: string; short: string; how: string }[] = [
-  { id: 'roots', name: '1 · Roots', short: 'Roots', how: 'Play the root of each chord. Feel where the harmony moves before adding anything else.' },
-  { id: 'guide', name: '2 · Guide tones', short: 'Guide tones', how: 'Play the 3rd or 7th of each chord. Notice how they move by a half step or stay put as the chords change.' },
-  { id: 'arp', name: '3 · Arpeggios', short: 'Arpeggios', how: 'Play up or down the chord (1 3 5 7) in quarter notes, starting from the note nearest to where you are.' },
-  { id: 'approach', name: '4 · Approach notes', short: 'Approach', how: 'Chord tones land on beats 1 and 3. The note just before each one is a half step below or above it.' },
-  { id: 'enclose', name: '5 · Enclosures', short: 'Enclosures', how: 'Circle each target: a scale note above, a half step below, then land on the chord tone.' },
-  { id: 'licks', name: '6 · Licks', short: 'Licks', how: 'Short phrases with space after them. Learn each one by ear, then move it to every key.' },
-  { id: 'free', name: '7 · Free with a rule', short: 'Free', how: 'Your solo. Each chorus gives you one rule to play by.' },
+  { id: 'roots', name: '1 · Roots', short: 'Roots', how: 'The root of each chord: feel where the harmony moves.' },
+  { id: 'guide', name: '2 · Guide tones', short: 'Guide tones', how: '3rds and 7ths. They move by a half step or hold.' },
+  { id: 'arp', name: '3 · Arpeggios', short: 'Arpeggios', how: 'Up or down the chord (1 3 5 7) in quarters, from the nearest note.' },
+  { id: 'approach', name: '4 · Approach notes', short: 'Approach', how: 'Chord tones on beats 1 and 3, each reached from a half step away.' },
+  { id: 'enclose', name: '5 · Enclosures', short: 'Enclosures', how: 'Scale note above, half step below, then land on the chord tone.' },
+  { id: 'licks', name: '6 · Licks', short: 'Licks', how: 'Short phrases with space. Copy by ear, then take them to every key.' },
+  { id: 'free', name: '7 · Free with a rule', short: 'Free', how: 'Your solo, with one rule per chorus.' },
 ];
 
 export interface LineNote {
@@ -50,15 +50,15 @@ export interface Rule {
 
 export const RULES: Rule[] = [
   { id: 'ct13', text: 'Only chord tones on beats 1 and 3.' },
-  { id: 'three', text: 'Use just three different notes for the whole chorus.' },
+  { id: 'three', text: 'Only three different notes all chorus.' },
   { id: 'and1', text: "Start every phrase on the 'and' of 1." },
   { id: 'rest4', text: 'Leave every fourth bar empty.' },
   { id: 'long', text: 'Long notes only: half notes or longer.' },
   { id: 'third', text: 'Land on the 3rd of every new chord.' },
   { id: 'octave', text: 'Stay within one octave.' },
-  { id: 'space', text: 'Lots of space: no more than six notes every four bars.' },
+  { id: 'space', text: 'At most six notes per four bars.' },
   { id: 'eighths', text: 'Eighth notes only, in phrases of four bars or less.' },
-  { id: 'echo', text: 'Play a two-bar idea, then repeat it with one note changed.' },
+  { id: 'echo', text: 'A two-bar idea, then repeat it with one note changed.' },
 ];
 
 export interface LineOpts {

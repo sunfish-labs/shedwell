@@ -40,16 +40,16 @@ export const COURSE: Unit[] = [
     title: 'Blues in F',
     about: 'Twelve bars, three main chords. Every step of the method on one form.',
     lessons: [
-      { id: 'blues-roots', title: 'Find the roots', song: blues, step: 'roots', stage: 'hear', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'Play along with the line. Each long note is the chord’s root.' },
-      { id: 'blues-guide-hear', title: 'Guide tones: listen and play', song: blues, step: 'guide', stage: 'hear', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'The 3rd of F7 (A) slides down to the 7th of B♭7 (A♭). Hear that half step.' },
-      { id: 'blues-guide-see', title: 'Guide tones: read them', song: blues, step: 'guide', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'The line is shown but silent. You play it.' },
-      { id: 'blues-guide-hide', title: 'Guide tones: from memory', song: blues, step: 'guide', stage: 'hide', tempo: 100, choruses: 2, pass: hit(0.7), tip: 'Nothing on screen but the chords. Find the 3rds and 7ths yourself.' },
-      { id: 'blues-arp', title: 'Arpeggios', song: blues, step: 'arp', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.75), tip: 'Up or down the chord in quarter notes, starting from the nearest chord tone.' },
-      { id: 'blues-approach', title: 'Approach notes', song: blues, step: 'approach', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.7), tip: 'The note before each target is a half step away. It pulls into the chord tone.' },
-      { id: 'blues-enclose', title: 'Enclosures', song: blues, step: 'enclose', stage: 'see', tempo: 90, choruses: 2, pass: hit(0.65), tip: 'Above, below, land. Keep the eighth notes swinging and light.' },
+      { id: 'blues-roots', title: 'Find the roots', song: blues, step: 'roots', stage: 'hear', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'Each long note is the chord’s root.' },
+      { id: 'blues-guide-hear', title: 'Guide tones: listen and play', song: blues, step: 'guide', stage: 'hear', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'Hear the 3rd of F7 (A) slide down to the 7th of B♭7 (A♭).' },
+      { id: 'blues-guide-see', title: 'Guide tones: read them', song: blues, step: 'guide', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'The line is shown, not played: you play it.' },
+      { id: 'blues-guide-hide', title: 'Guide tones: from memory', song: blues, step: 'guide', stage: 'hide', tempo: 100, choruses: 2, pass: hit(0.7), tip: 'Chords only. Find the 3rds and 7ths yourself.' },
+      { id: 'blues-arp', title: 'Arpeggios', song: blues, step: 'arp', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.75), tip: 'Quarter notes, from the nearest chord tone.' },
+      { id: 'blues-approach', title: 'Approach notes', song: blues, step: 'approach', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.7), tip: 'Each half step pulls into the chord tone.' },
+      { id: 'blues-enclose', title: 'Enclosures', song: blues, step: 'enclose', stage: 'see', tempo: 90, choruses: 2, pass: hit(0.65), tip: 'Above, below, land. Keep the eighths light.' },
       { id: 'blues-licks', title: 'Licks by ear', song: blues, step: 'licks', stage: 'hear', tempo: 100, choruses: 3, pass: hit(0.65), tip: 'Copy each phrase. The rests are part of it: breathe there.' },
-      { id: 'blues-call', title: 'Call and response', song: blues, step: 'licks', stage: 'hear', callResponse: true, tempo: 100, choruses: 3, pass: answered(0.75), tip: 'The sax plays two bars, you answer in the next two. Copy it, or change one thing.' },
-      { id: 'blues-free', title: 'Your solo, with a rule', song: blues, step: 'free', stage: 'hide', tempo: 110, choruses: 3, pass: tone(0.65), tip: 'One rule per chorus. Land chord tones on the beat and leave space.' },
+      { id: 'blues-call', title: 'Call and response', song: blues, step: 'licks', stage: 'hear', callResponse: true, tempo: 100, choruses: 3, pass: answered(0.75), tip: 'Copy each call, or change one thing.' },
+      { id: 'blues-free', title: 'Your solo, with a rule', song: blues, step: 'free', stage: 'hide', tempo: 110, choruses: 3, pass: tone(0.65), tip: 'Chord tones on the beat, and leave space.' },
     ],
   },
   {
@@ -57,10 +57,10 @@ export const COURSE: Unit[] = [
     title: 'ii–V–I in every key',
     about: 'The most common move in jazz, around the cycle of fourths.',
     lessons: [
-      { id: 'cycle-guide', title: 'Guide tones through the cycle', song: cycle, step: 'guide', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'The 7th of each ii becomes the 3rd of the V. One note, half a step.' },
-      { id: 'cycle-arp', title: 'Arpeggios through the cycle', song: cycle, step: 'arp', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.75), tip: 'Start each chord on the chord tone nearest to your last note.' },
-      { id: 'cycle-enclose', title: 'Enclose the targets', song: cycle, step: 'enclose', stage: 'see', tempo: 90, choruses: 2, pass: hit(0.65), tip: 'Every new chord is a target: circle it, then land.' },
-      { id: 'cycle-licks', title: 'ii–V licks in every key', song: cycle, step: 'licks', stage: 'hear', tempo: 100, choruses: 2, pass: hit(0.6), tip: 'The same shapes move through every key. Listen for the pattern.' },
+      { id: 'cycle-guide', title: 'Guide tones through the cycle', song: cycle, step: 'guide', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.8), tip: 'The 7th of each ii falls a half step to the 3rd of the V.' },
+      { id: 'cycle-arp', title: 'Arpeggios through the cycle', song: cycle, step: 'arp', stage: 'see', tempo: 100, choruses: 2, pass: hit(0.75), tip: 'Start each chord on the tone nearest your last note.' },
+      { id: 'cycle-enclose', title: 'Enclose the targets', song: cycle, step: 'enclose', stage: 'see', tempo: 90, choruses: 2, pass: hit(0.65), tip: 'Every new chord is a target.' },
+      { id: 'cycle-licks', title: 'ii–V licks in every key', song: cycle, step: 'licks', stage: 'hear', tempo: 100, choruses: 2, pass: hit(0.6), tip: 'The same shapes in every key.' },
       { id: 'cycle-call', title: 'Call and response', song: cycle, step: 'licks', stage: 'hear', callResponse: true, tempo: 100, choruses: 2, pass: answered(0.75), tip: 'Answer each call in the new key.' },
       { id: 'cycle-free', title: 'Free, with a rule', song: cycle, step: 'free', stage: 'hide', tempo: 110, choruses: 2, pass: tone(0.65), tip: 'Use what you learned: guide tones on the changes.' },
     ],
@@ -70,7 +70,7 @@ export const COURSE: Unit[] = [
     title: 'Minor ii–V–i',
     about: 'Half-diminished to altered dominant to minor, over a bossa groove.',
     lessons: [
-      { id: 'minor-guide', title: 'Minor guide tones', song: minor, step: 'guide', stage: 'see', tempo: 110, choruses: 2, pass: hit(0.8), tip: 'Listen for the ♭9 color on the V: it leads into the minor chord.' },
+      { id: 'minor-guide', title: 'Minor guide tones', song: minor, step: 'guide', stage: 'see', tempo: 110, choruses: 2, pass: hit(0.8), tip: 'Hear the ♭9 on the V lead into the minor chord.' },
       { id: 'minor-approach', title: 'Approach notes in minor', song: minor, step: 'approach', stage: 'see', tempo: 110, choruses: 2, pass: hit(0.7), tip: 'Half steps into each chord tone.' },
       { id: 'minor-licks', title: 'Minor licks', song: minor, step: 'licks', stage: 'hear', tempo: 110, choruses: 2, pass: hit(0.6), tip: 'Darker shapes: ♭5 on the ii, ♭9 on the V.' },
       { id: 'minor-free', title: 'Free, with a rule', song: minor, step: 'free', stage: 'hide', tempo: 120, choruses: 2, pass: tone(0.65), tip: 'Keep the bossa feel: even eighths, lots of air.' },
@@ -81,7 +81,7 @@ export const COURSE: Unit[] = [
     title: 'Rhythm changes',
     about: 'A 32-bar form: fast ii–Vs in the A sections, dominants in the bridge.',
     lessons: [
-      { id: 'changes-guide', title: 'Guide tones through the form', song: changes, step: 'guide', stage: 'see', tempo: 130, choruses: 2, pass: hit(0.75), tip: 'Two chords a bar in the A sections: keep the line moving by step.' },
+      { id: 'changes-guide', title: 'Guide tones through the form', song: changes, step: 'guide', stage: 'see', tempo: 130, choruses: 2, pass: hit(0.75), tip: 'Two chords a bar in the A sections: move by step.' },
       { id: 'changes-approach', title: 'Approach notes', song: changes, step: 'approach', stage: 'see', tempo: 120, choruses: 2, pass: hit(0.65), tip: 'The bridge is four dominants, two bars each: target their 3rds.' },
       { id: 'changes-licks', title: 'Licks', song: changes, step: 'licks', stage: 'hear', tempo: 130, choruses: 2, pass: hit(0.6), tip: 'Copy the phrases, then try them a step higher on your own.' },
       { id: 'changes-call', title: 'Call and response', song: changes, step: 'licks', stage: 'hear', callResponse: true, tempo: 130, choruses: 2, pass: answered(0.75), tip: 'Answer each call. The bridge gives you the most room.' },
@@ -93,8 +93,8 @@ export const COURSE: Unit[] = [
     title: 'Blues in all 12 keys',
     about: 'The same blues, up a fourth every chorus.',
     lessons: [
-      { id: 'keys-guide', title: 'Guide tones in 12 keys', song: blues, step: 'guide', stage: 'see', tempo: 100, choruses: 12, allKeys: true, pass: hit(0.7), tip: 'Read the new key each chorus. The shape of the line stays the same.' },
-      { id: 'keys-guide-hide', title: 'Guide tones in 12 keys, from memory', song: blues, step: 'guide', stage: 'hide', tempo: 100, choruses: 12, allKeys: true, pass: hit(0.6), tip: 'Only chords on screen. Think: which note is the 3rd?' },
+      { id: 'keys-guide', title: 'Guide tones in 12 keys', song: blues, step: 'guide', stage: 'see', tempo: 100, choruses: 12, allKeys: true, pass: hit(0.7), tip: 'New key each chorus, same shape.' },
+      { id: 'keys-guide-hide', title: 'Guide tones in 12 keys, from memory', song: blues, step: 'guide', stage: 'hide', tempo: 100, choruses: 12, allKeys: true, pass: hit(0.6), tip: 'Chords only. Which note is the 3rd?' },
       { id: 'keys-licks', title: 'Licks in 12 keys', song: blues, step: 'licks', stage: 'hear', tempo: 100, choruses: 12, allKeys: true, pass: hit(0.55), tip: 'The phrases move with the key. Copy them by ear.' },
     ],
   },
@@ -123,8 +123,8 @@ export function passed(l: Lesson, s: Summary | null): boolean | null {
 export function passText(l: Lesson): string {
   const pct = Math.round(l.pass.min * 100);
   return l.pass.metric === 'hitRate'
-    ? `Play ${pct}% of the line’s notes`
+    ? `${pct}% of notes`
     : l.pass.metric === 'toneRate'
-      ? `${pct}% of your on-beat notes are chord tones`
-      : `Answer ${pct}% of the calls`;
+      ? `${pct}% chord tones on the beat`
+      : `${pct}% of calls answered`;
 }

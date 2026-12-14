@@ -94,10 +94,10 @@
   {#if lesson}
     <div class="lesson">
       <strong>{lesson.title}</strong>{#if done}<span class="done">✓ done</span>{/if}
-      <p>{lesson.tip} <span class="goal">Goal: {passText(lesson)}.</span></p>
+      <p>{lesson.tip} <span class="goal">Goal: {passText(lesson)}.</span>{app.solo.callResponse ? ' Sax plays 2 bars, you answer 2.' : ''}</p>
     </div>
   {:else}
-    <p class="how">{stepInfo.how}{app.solo.callResponse ? ' Call and response: the sax plays two bars, then you answer for two.' : ''}</p>
+    <p class="how">{stepInfo.how}{app.solo.callResponse ? ' Sax plays 2 bars, you answer 2.' : ''}</p>
   {/if}
   {#if line?.rule}<p class="rule" aria-live="polite">Chorus {chorus + 1} rule: <strong>{line.rule.text}</strong></p>{/if}
 
@@ -139,9 +139,9 @@
       <span class="tuner" aria-live="off">
         {#if heardName}<b>{heardName.name}</b> <span class:sharp={heardName.cents > 10} class:flat={heardName.cents < -10}>{heardName.cents > 0 ? '+' : ''}{heardName.cents}¢</span>{:else}–{/if}
       </span>
-      <button class="small" onclick={calibrate} disabled={app.listen.calibrating}>{app.listen.calibrating ? 'Play on each click…' : 'Calibrate timing'}</button>
+      <button class="small" onclick={calibrate} disabled={app.listen.calibrating}>{app.listen.calibrating ? 'Play on each click…' : 'Calibrate'}</button>
     {:else}
-      <span class="hint">Get feedback on your notes, timing and tuning. Use headphones so the mic hears only you. Nothing is recorded or sent anywhere.</span>
+      <span class="hint">Feedback on notes, timing and tuning. Wear headphones. Nothing is recorded or sent.</span>
     {/if}
   </div>
   {#if app.listen.error}<p class="err" role="alert">{app.listen.error}</p>{/if}
@@ -150,7 +150,7 @@
     <div class="results" aria-live="polite">
       <h3>Last run</h3>
       <ul>
-        {#if sum.hitRate !== null}<li><b>{pct(sum.hitRate)}</b> of the line’s notes</li>{/if}
+        {#if sum.hitRate !== null}<li><b>{pct(sum.hitRate)}</b> notes hit</li>{/if}
         {#if sum.toneRate !== null}<li><b>{pct(sum.toneRate)}</b> chord tones on the beat</li>{/if}
         {#if sum.answered}<li><b>{sum.answered}</b> calls answered</li>{/if}
         {#if sum.timingMs !== null}<li><b>{Math.abs(Math.round(sum.timingMs))} ms</b> {sum.timingMs > 0 ? 'behind' : 'ahead of'} the beat</li>{/if}
@@ -159,7 +159,7 @@
       {#if sum.weak.length}<p>Work on: {#each sum.weak as w, i (w.sym)}{i ? ', ' : ''}<b>{w.sym}</b> ({w.detail}){/each}.</p>{/if}
       {#each sum.rules as r, i (i)}<p>Rule “{r.text}” {r.ok === true ? '✓ kept' : r.ok === false ? '✗ not quite' : ''}: {r.detail}</p>{/each}
       {#if lesson && app.soloRun.passed !== null}
-        <p class="verdict" class:pass={app.soloRun.passed}>{app.soloRun.passed ? 'Lesson passed.' : `Not yet: ${passText(lesson).toLowerCase()}.`}</p>
+        <p class="verdict" class:pass={app.soloRun.passed}>{app.soloRun.passed ? 'Lesson passed.' : `Not yet: ${passText(lesson)}.`}</p>
       {/if}
     </div>
   {/if}
@@ -172,14 +172,14 @@
   {/if}
 
   <details class="opts">
-    <summary>Instrument and display</summary>
+    <summary>Instrument: {L.label}</summary>
     <label>I play <select value={app.solo.learner} onchange={(e) => set('learner', e.currentTarget.value)}>
         {#each Object.entries(LEARNERS) as [id, l] (id)}<option value={id}>{l.label}</option>{/each}
       </select></label>
     <label class="check"><input type="checkbox" bind:checked={app.solo.names} onchange={saveSolo} /> Note names under the staff</label>
     {#if L.lead === 'bass'}<label class="check"><input type="checkbox" bind:checked={app.solo.bandBass} onchange={() => { void saveSolo(); restartIfPlaying(song); }} /> Band keeps its bass player</label>{/if}
     <button class="small" onclick={newLine} disabled={app.solo.step === 'roots' || app.solo.step === 'guide'}>New variation</button>
-    <p class="note">Parts are written for {L.label.toLowerCase()} ({L.inst === 'C' ? 'concert pitch' : `${INSTRUMENTS[L.inst].label.split(' ')[0]} part`}{L.clef === 'bass' ? ', bass clef' : ''}). Timing calibration: {app.solo.latencyMs} ms.</p>
+    <p class="note">{L.inst === 'C' ? 'Concert pitch' : `${INSTRUMENTS[L.inst].label.split(' ')[0]} part`}{L.clef === 'bass' ? ', bass clef' : ''} · timing calibration {app.solo.latencyMs} ms</p>
   </details>
 </section>
 

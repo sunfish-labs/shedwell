@@ -6,7 +6,6 @@
 
   const nextUp = $derived(LESSONS.find((l) => !app.progress[l.id]?.done) ?? null);
   const doneCount = $derived(LESSONS.filter((l) => app.progress[l.id]?.done).length);
-  const stepName = (id: string) => STEPS.find((s) => s.id === id)?.short ?? id;
   const stageName = { hear: 'hear it', see: 'see it', hide: 'from memory' };
 
   function setLearner(id: string) {
@@ -24,9 +23,8 @@
   </header>
   <main>
     <p class="intro">
-      Seven steps, from the roots of the chords to your own solo. Each lesson plays the band and shows a line on your staff, in your
-      instrument’s key. First you <b>hear</b> the line, then you <b>see</b> it while the band plays, then you play it <b>from memory</b>.
-      Turn on the microphone and Shedwell tells you which notes you hit, whether you rush or drag, and how your tuning is.
+      Seven steps from roots to your own solo, written for your instrument. <b>Hear</b> each line, <b>read</b> it, then play it
+      <b>from memory</b>. Turn on the mic for feedback on notes, timing and tuning.
     </p>
     <label class="who">I play
       <select value={app.solo.learner} onchange={(e) => setLearner(e.currentTarget.value)}>
@@ -40,9 +38,7 @@
       {#if nextUp}<button class="primary" onclick={() => startLesson(nextUp.id)}>{doneCount ? 'Continue' : 'Start'}: {nextUp.title} ›</button>{/if}
     </div>
 
-    <ol class="steps">
-      {#each STEPS as s (s.id)}<li><b>{s.short}</b> {s.how}</li>{/each}
-    </ol>
+    <p class="steps">{STEPS.map((s) => s.short).join(' → ')}</p>
 
     {#each COURSE as u (u.id)}
       {@const n = u.lessons.filter((l) => app.progress[l.id]?.done).length}
@@ -55,7 +51,7 @@
             <li class:done={p?.done}>
               <button onclick={() => startLesson(l.id)}>
                 <span class="mark" aria-hidden="true">{p?.done ? '✓' : '○'}</span>
-                <span class="t"><b>{l.title}</b><small>{stepName(l.step)} · {l.callResponse ? 'call & response' : l.step === 'free' ? 'your solo' : stageName[l.stage]} · {l.tempo} bpm{l.allKeys ? ' · 12 keys' : ''}</small><small class="goal">{passText(l)}{p?.best ? ` · best ${Math.round(p.best * 100)}%` : ''}</small></span>
+                <span class="t"><b>{l.title}</b><small>{l.callResponse ? 'call & response' : l.step === 'free' ? 'your solo' : stageName[l.stage]} · {l.tempo} bpm{l.allKeys ? ' · 12 keys' : ''} · goal: {passText(l)}{p?.best ? ` · best ${Math.round(p.best * 100)}%` : ''}</small></span>
                 <span class="sr">{p?.done ? 'done' : 'not done yet'}</span>
               </button>
             </li>
@@ -63,7 +59,7 @@
         </ul>
       </section>
     {/each}
-    <p class="fine">Progress is saved on this device. Lessons set the chart’s tempo and the practice options (choruses, keys) when you open them.</p>
+    <p class="fine">Progress stays on this device. Opening a lesson sets the chart’s tempo, choruses and keys.</p>
   </main>
 </div>
 
@@ -151,12 +147,8 @@
     flex: 1 1 100%;
   }
   .steps {
-    padding-left: 20px;
     color: var(--muted);
     font-size: 13.5px;
-  }
-  .steps b {
-    color: var(--ink);
   }
   .unit h2 {
     font-size: 17px;
@@ -205,9 +197,6 @@
   .t small {
     color: var(--muted);
     font-size: 12.5px;
-  }
-  .t .goal {
-    font-size: 12px;
   }
   .sr {
     position: absolute;
