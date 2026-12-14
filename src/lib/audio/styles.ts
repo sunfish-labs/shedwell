@@ -20,6 +20,8 @@ export type DrumPattern = { w: number } & Record<string, string | number>;
 export interface StyleDef {
   id: string;
   name: string;
+  /** Short label for tight spaces (phone transport). */
+  short?: string;
   order: number;
   feel: 'swing' | 'straight';
   swing: number; // long-short ratio for swung 8ths at the style's default tempo (0.5 = straight)

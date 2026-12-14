@@ -1,6 +1,7 @@
 {
   "id": "up-tempo-swing",
   "name": "Up-Tempo Swing",
+  "short": "Up swing",
   "order": 2,
   "feel": "swing",
   "swing": 0.58,

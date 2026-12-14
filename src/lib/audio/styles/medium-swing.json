@@ -1,6 +1,7 @@
 {
   "id": "medium-swing",
   "name": "Medium Swing",
+  "short": "Swing",
   "order": 1,
   "feel": "swing",
   "swing": 0.64,

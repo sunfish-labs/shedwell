@@ -1,6 +1,7 @@
 {
   "id": "bossa-nova",
   "name": "Bossa Nova",
+  "short": "Bossa",
   "order": 4,
   "feel": "straight",
   "swing": 0.5,

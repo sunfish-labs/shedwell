@@ -1,6 +1,7 @@
 {
   "id": "ballad",
   "name": "Ballad",
+  "short": "Ballad",
   "order": 3,
   "feel": "swing",
   "swing": 0.66,

@@ -1,6 +1,7 @@
 {
   "id": "funk",
   "name": "Funk",
+  "short": "Funk",
   "order": 7,
   "feel": "straight",
   "swing": 0.5,

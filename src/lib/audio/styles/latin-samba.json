@@ -1,6 +1,7 @@
 {
   "id": "latin-samba",
   "name": "Latin / Samba",
+  "short": "Samba",
   "order": 5,
   "feel": "straight",
   "swing": 0.5,

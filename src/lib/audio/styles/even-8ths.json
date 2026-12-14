@@ -1,6 +1,7 @@
 {
   "id": "even-8ths",
   "name": "Even 8ths",
+  "short": "Even 8ths",
   "order": 8,
   "feel": "straight",
   "swing": 0.5,

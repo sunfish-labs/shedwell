@@ -1,5 +1,6 @@
 <script lang="ts">
   import ChordSymbol from './ChordSymbol.svelte';
+  import Glyph from './Glyph.svelte';
   import { meters, type Song } from '../lib/music/song';
   import { parseChord, spokenChord } from '../lib/music/chord';
 
@@ -139,7 +140,7 @@
           {#if m.section}<span class="sec">{m.section}</span>{/if}
           {#if m.ending}<span class="end-num">{m.ending}.</span>{/if}
           {#if m.segno || m.coda || m.fermata}
-            <span class="marks" aria-hidden="true">{m.segno ? '𝄋' : ''}{m.coda ? '𝄌' : ''}{m.fermata ? '𝄐' : ''}</span>
+            <span class="marks" aria-hidden="true">{#if m.segno}<Glyph name="segno" />{/if}{#if m.coda}<Glyph name="coda" />{/if}{#if m.fermata}<Glyph name="fermata" />{/if}</span>
           {/if}
           {#if k === 0 || m.barStart}
             <span class="bar left {m.barStart === '|:' ? 'rep-start' : m.barStart === '||' || (k === 0 && prev?.barEnd === '||') ? 'double' : 'single'}"></span>
@@ -150,7 +151,7 @@
           {/if}
           <div class="slots" class:with-ts={!!ts}>
             {#if m.simile}
-              <span class="simile" aria-hidden="true">𝄎</span>
+              <span class="simile" aria-hidden="true"><Glyph name="simile" /></span>
             {:else if m.nc}
               <span class="nc">N.C.</span>
             {:else}
@@ -211,6 +212,7 @@
   }
   .slots.with-ts {
     left: 22px;
+    font-size: clamp(11px, calc(34cqi / var(--n)), 30px);
   }
   .slot {
     min-width: 0;
@@ -346,6 +348,12 @@
   }
   .bar.rep-start ~ .slots {
     left: 16px;
+  }
+  .bar.rep-start ~ .ts {
+    left: 19px;
+  }
+  .bar.rep-start ~ .slots.with-ts {
+    left: 31px;
   }
 
   @media (min-width: 900px) {

@@ -1,6 +1,7 @@
 {
   "id": "jazz-waltz",
   "name": "Jazz Waltz",
+  "short": "Waltz",
   "order": 6,
   "feel": "swing",
   "swing": 0.64,

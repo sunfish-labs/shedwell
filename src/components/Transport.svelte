@@ -200,7 +200,7 @@
       {#if app.play.countIn}Count-in…{:else}Chorus {app.play.chorus + 1}{app.practice.allKeys ? '/12' : app.practice.choruses ? `/${app.practice.choruses}` : ''} · {shownKey.replace('-', 'm')}{app.prefs.instrument !== 'C' ? ' concert' : ''}{/if}
       <span class="beats" aria-hidden="true">{#each Array(barBeats) as _, i (i)}<i class:on={app.play.beat === i}></i>{/each}</span>
     {:else}
-      {app.practice.loop && app.selection ? 'Loop ready · ' : ''}{app.practice.tempoStep ? `+${app.practice.tempoStep} bpm/chorus · ` : ''}{app.practice.allKeys ? 'all 12 keys · ' : app.practice.keyStep ? 'key moves each chorus · ' : ''}Space to play
+      {app.practice.loop && app.selection ? 'Loop ready · ' : ''}{app.practice.tempoStep ? `+${app.practice.tempoStep} bpm/chorus · ` : ''}{app.practice.allKeys ? 'all 12 keys · ' : app.practice.keyStep ? 'key moves each chorus · ' : ''}<span class="kbd">Space to play</span>
     {/if}
   </div>
 </div>
@@ -289,8 +289,27 @@
     flex: 1;
     min-width: 0;
   }
+  .sel.style {
+    position: relative;
+  }
   .sel.style select {
     width: 100%;
+  }
+  @media (max-width: 520px) {
+    .bar {
+      flex-wrap: wrap;
+    }
+    .sel.key select {
+      width: 64px;
+    }
+    .sel.style {
+      order: 10;
+      flex: 1 1 100%;
+    }
+    .sel.style select {
+      height: 34px;
+      font-size: 14px;
+    }
   }
   .icon {
     width: 42px;
@@ -441,6 +460,11 @@
     }
     .sel.key select {
       width: 62px;
+    }
+  }
+  @media (hover: none) {
+    .kbd {
+      display: none;
     }
   }
 </style>

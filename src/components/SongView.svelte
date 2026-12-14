@@ -39,9 +39,13 @@
     return null;
   });
 
-  function onselect(sel: { a: number; b: number } | null) {
+  let helpEl = $state<HTMLElement | null>(null);
+  function onselect(sel: { a: number; b: number } | null, opts: { fromTap: boolean }) {
     app.selection = sel;
     helpOpen = true;
+    // On narrow screens the help sits under the chart: bring it into view after a tap.
+    if (opts.fromTap && !editing && !matchMedia('(min-width: 1100px)').matches)
+      requestAnimationFrame(() => helpEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
   }
 
   function toggleEdit() {
@@ -122,12 +126,14 @@
     </div>
   </header>
 
-  <main>
+  <main class:split={!editing && helpSyms.length > 0}>
     <Chart song={shown} active={app.prefs.hideMarker ? -1 : app.play.measure} selection={app.selection} chordStyle={app.prefs.chordStyle} {onselect} />
     {#if !editing && helpSyms.length}
-      {#key helpSyms.join('|')}
-        <ChordHelp syms={helpSyms} next={nextSym} chordStyle={app.prefs.chordStyle} onclose={() => (helpOpen = false)} />
-      {/key}
+      <aside class="help" bind:this={helpEl} aria-label="Chord help">
+        {#key helpSyms.join('|')}
+          <ChordHelp syms={helpSyms} next={nextSym} chordStyle={app.prefs.chordStyle} onclose={() => (helpOpen = false)} />
+        {/key}
+      </aside>
     {:else if !editing && app.prefs.showHelp}
       <p class="tip">Tap a bar for piano and guitar voicings and scale ideas. Drag across bars to select a range to loop.{app.prefs.instrument !== 'C' ? ` Showing the ${INSTRUMENTS[app.prefs.instrument].label} part.` : ''}</p>
     {/if}
@@ -152,6 +158,24 @@
     width: 100%;
     margin: 0 auto;
     box-sizing: border-box;
+  }
+  .help {
+    scroll-margin-bottom: 140px;
+  }
+  @media (min-width: 1100px) {
+    main.split {
+      max-width: 1400px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 8px;
+      align-items: start;
+    }
+    main.split .help {
+      position: sticky;
+      top: 64px;
+      max-height: calc(100dvh - 64px - 110px);
+      overflow-y: auto;
+    }
   }
   .top {
     position: sticky;

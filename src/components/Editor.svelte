@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Glyph from './Glyph.svelte';
   import { measureChordsText, parseChartText, parseMeasureChords, toChartText } from '../lib/music/chartText';
   import { normalizeChord, parseChord } from '../lib/music/chord';
   import { beatsOf, meters, emptyMeasure, type Measure, type Song } from '../lib/music/song';
@@ -337,7 +338,7 @@
       <div class="keys tools">
         <button onpointerdown={(e) => e.preventDefault()} onclick={() => insertText('/')}>/ bass</button>
         <button onpointerdown={(e) => e.preventDefault()} onclick={() => insertText(' . ')} title="Hold one beat">· beat</button>
-        <button onpointerdown={(e) => e.preventDefault()} onclick={() => (text = '%')}>𝄎 repeat</button>
+        <button onpointerdown={(e) => e.preventDefault()} onclick={() => (text = '%')}><Glyph name="simile" /> repeat</button>
         <button onpointerdown={(e) => e.preventDefault()} onclick={() => (text = 'N.C.')}>N.C.</button>
         <button onpointerdown={(e) => e.preventDefault()} onclick={backspace} aria-label="Delete last">⌫</button>
         <button class="primary" onpointerdown={(e) => e.preventDefault()} onclick={() => { if (commit()) move(1); }}>Next bar ⏎</button>
@@ -379,9 +380,9 @@
         </select></label
       >
       <div class="toggles">
-        <button class:on={cur.segno} aria-pressed={!!cur.segno} onclick={() => setAttr('segno', !cur.segno || undefined)}>𝄋 Segno</button>
-        <button class:on={cur.coda} aria-pressed={!!cur.coda} onclick={() => setAttr('coda', !cur.coda || undefined)}>𝄌 Coda</button>
-        <button class:on={cur.fermata} aria-pressed={!!cur.fermata} onclick={() => setAttr('fermata', !cur.fermata || undefined)}>𝄐</button>
+        <button class:on={cur.segno} aria-pressed={!!cur.segno} onclick={() => setAttr('segno', !cur.segno || undefined)}><Glyph name="segno" /> Segno</button>
+        <button class:on={cur.coda} aria-pressed={!!cur.coda} onclick={() => setAttr('coda', !cur.coda || undefined)}><Glyph name="coda" /> Coda</button>
+        <button class:on={cur.fermata} aria-pressed={!!cur.fermata} onclick={() => setAttr('fermata', !cur.fermata || undefined)} aria-label="Fermata"><Glyph name="fermata" /></button>
       </div>
       <label class="wide"
         >Text
