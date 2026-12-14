@@ -30,8 +30,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // App shell is precached; samples are cached the first time they are fetched.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // App shell and the 27 instrument samples (~1.4 MB) are precached when the worker installs,
+        // in the background, so playback works offline after the first visit.
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,mp3}'],
+        clientsClaim: true,
+        skipWaiting: true,
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.includes('/samples/'),

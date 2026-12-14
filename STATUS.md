@@ -5,7 +5,8 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
 ## What works (checked)
 
 - **Installable PWA.** The manifest, icons and service worker are served from the Pages URL. Headless Chrome
-  registers the worker, and the app reloads with the network off (charts and samples cached).
+  registers the worker, and the app reloads with the network off. All 27 sample files return 200 from Pages
+  and are precached by the worker for offline playback.
 - **Charts.** Sections, repeats, 1st/2nd endings, segno/coda/fermata, D.S. text, time signatures, simile,
   N.C., and jazz or plain chord typography. Screenshots checked at 390×844 (light) and 1280×860 (dark).
 - **Editor.** Keypad and text bar (Enter = next bar, Tab/Shift+Tab), bar inspector, copy/paste/insert,
@@ -40,6 +41,9 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   for the native wrapper (see NATIVE_PLAN.md).
 - **No in-app help or onboarding** beyond the one-line tips.
 - **No code license chosen yet** (DECISIONS.md #21).
+- **Public commit identity.** Commits in the public repo carry the git name and email configured on this
+  machine for the GitHub account that owns the repo. If you would rather show a GitHub noreply address,
+  rewrite the history now while the repo is new.
 
 ## Next 10 tasks
 
