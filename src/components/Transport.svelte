@@ -35,6 +35,11 @@
     void saveSong(song);
     restartIfPlaying(song);
   }
+  function toggleLoop() {
+    app.practice.loop = !app.practice.loop;
+    void savePractice();
+    restartIfPlaying(song);
+  }
   function setKey(semis: number) {
     app.transpose = semis;
     restartIfPlaying(song);
@@ -202,6 +207,13 @@
     {:else}
       {app.practice.loop && app.selection ? 'Loop ready · ' : ''}{app.practice.tempoStep ? `+${app.practice.tempoStep} bpm/chorus · ` : ''}{app.practice.allKeys ? 'all 12 keys · ' : app.practice.keyStep ? 'key moves each chorus · ' : ''}<span class="kbd">Space to play</span>
     {/if}
+    {#if app.selection}
+      {@const a = Math.min(app.selection.a, app.selection.b) + 1}
+      {@const b = Math.max(app.selection.a, app.selection.b) + 1}
+      <button class="loop" class:on={app.practice.loop} aria-pressed={app.practice.loop} onclick={toggleLoop}>
+        ⟲ Loop {a === b ? `bar ${a}` : `bars ${a}–${b}`}
+      </button>
+    {/if}
   </div>
 </div>
 
@@ -291,6 +303,7 @@
   }
   .sel.style {
     position: relative;
+    max-width: 260px;
   }
   .sel.style select {
     width: 100%;
@@ -343,6 +356,19 @@
     align-items: center;
     gap: 8px;
     min-height: 16px;
+  }
+  .loop {
+    margin-left: auto;
+    min-height: 26px;
+    font-size: 12px;
+    border-radius: 999px;
+    padding: 0 10px;
+  }
+  .loop.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #111;
+    font-weight: 600;
   }
   .beats {
     display: inline-flex;

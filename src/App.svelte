@@ -1,4 +1,5 @@
 <script lang="ts">
+  import About from './components/About.svelte';
   import Library from './components/Library.svelte';
   import SongView from './components/SongView.svelte';
   import { app, boot, go } from './lib/state.svelte';
@@ -35,6 +36,8 @@
       <button onclick={() => go()}>Back to library</button>
     </div>
   {/if}
+{:else if app.route.view === 'about'}
+  <About />
 {:else}
   <Library />
 {/if}

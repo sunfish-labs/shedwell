@@ -304,3 +304,16 @@ describe('scales', () => {
     expect(suggestFor('G7alt')[0].scale.name).toBe('Altered');
   });
 });
+
+import { spellChordTone } from './chord';
+describe('chord tone spelling for diagram labels', () => {
+  const sp = (sym: string, pcs: number[]) => pcs.map((p) => spellChordTone(parseChord(sym)!, p)).join(' ');
+  it('spells by chord degree, not by a fixed sharp/flat table', () => {
+    expect(sp('C7', [0, 4, 7, 10])).toBe('C E G Bb');
+    expect(sp('F#o7', [6, 9, 0, 3])).toBe('F# A C Eb');
+    expect(sp('D7#9', [2, 6, 5, 0])).toBe('D F# E# C');
+    expect(sp('A7b9', [9, 1, 4, 7, 10])).toBe('A C# E G Bb');
+    expect(sp('Bbm7b5', [10, 1, 4, 8])).toBe('Bb Db Fb Ab');
+    expect(sp('E7#11', [4, 8, 11, 2, 10])).toBe('E G# B D A#');
+  });
+});

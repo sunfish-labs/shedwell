@@ -211,7 +211,7 @@
     font-size: clamp(13px, calc(46cqi / var(--n)), 30px);
   }
   .slots.with-ts {
-    left: 22px;
+    left: 27px;
     font-size: clamp(11px, calc(34cqi / var(--n)), 30px);
   }
   .slot {
@@ -276,7 +276,7 @@
   }
   .ts {
     position: absolute;
-    left: 7px;
+    left: 9px;
     top: 50%;
     transform: translateY(-50%);
     display: flex;
@@ -350,10 +350,10 @@
     left: 16px;
   }
   .bar.rep-start ~ .ts {
-    left: 19px;
+    left: 21px;
   }
   .bar.rep-start ~ .slots.with-ts {
-    left: 31px;
+    left: 39px;
   }
 
   @media (min-width: 900px) {

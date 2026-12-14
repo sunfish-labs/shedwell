@@ -1,6 +1,6 @@
 <script lang="ts">
   import ChordSymbol from './ChordSymbol.svelte';
-  import { parseChord } from '../lib/music/chord';
+  import { parseChord, spellChordTone } from '../lib/music/chord';
   import { displayVoicing } from '../lib/music/voicing';
   import { guitarShapes, TUNING } from '../lib/music/guitar';
   import { chordToneMask, spellScale, suggestScales } from '../lib/music/scales';
@@ -31,7 +31,7 @@
   const W = 14;
   const isBlack = (n: number) => [1, 3, 6, 8, 10].includes(n % 12);
   const xOf = (n: number) => whites.indexOf(isBlack(n) ? n - 1 : n) * W + (isBlack(n) ? W - 4.5 : 0);
-  const name = (n: number) => (flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP)[mod(n, 12)];
+  const name = (n: number) => (c ? spellChordTone(c, n) : (flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP)[mod(n, 12)]);
 
   function hear() {
     if (v) previewChord([...v.left, ...v.right]);

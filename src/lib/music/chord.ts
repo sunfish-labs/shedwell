@@ -1,4 +1,4 @@
-import { parseNote, pitchClass } from './notes';
+import { mod, noteName, parseNote, pcName, pitchClass, shiftSpelled } from './notes';
 
 export type Third = 'maj' | 'min' | 'sus4' | 'sus2' | 'none';
 export type Fifth = 'P' | 'b' | '#';
@@ -206,6 +206,32 @@ export function intervals(q: Quality): number[] {
   for (const t of q.tensions) out.add(T[t]);
   if (q.alt) [13, 15, 18, 20].forEach((i) => out.add(i));
   return [...out].sort((a, b) => a - b);
+}
+
+/** Spell a pitch class as a degree of this chord: C7's 10 is B♭ (♭7), F♯°7's 9 is E♭ (𝄫7), C7♯9's 3 is D♯. */
+export function spellChordTone(c: Chord, p: number): string {
+  const root = parseNote(c.root);
+  const i = mod(p - pitchClass(c.root), 12);
+  if (!root) return pcName(p, true);
+  const q = c.q;
+  const hasP5 = q.fifth === 'P';
+  // degree (letters above the root) for each interval, chosen from the chord's own structure
+  const deg = [
+    0,
+    1, // ♭9
+    1, // 9 / sus2
+    q.third === 'maj' ? 1 : 2, // ♯9 on a major-third chord, else minor third
+    2,
+    3, // 11 / sus4
+    hasP5 || q.third === 'none' ? 3 : 4, // ♯11 beside a perfect fifth, else ♭5
+    4,
+    hasP5 ? 5 : 4, // ♭13 beside a perfect fifth, else ♯5
+    q.seventh === 'd7' ? 6 : 5, // 𝄫7 in a diminished seventh, else 6/13
+    6,
+    6,
+  ][i];
+  const name = noteName(shiftSpelled(root, deg, i));
+  return name.length > 2 ? pcName(p, c.root.includes('b')) : name; // avoid double accidentals in labels
 }
 
 export function chordPitchClasses(c: Chord): number[] {

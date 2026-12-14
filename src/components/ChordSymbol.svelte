@@ -10,6 +10,7 @@
   <span class="chord" aria-label={spokenChord(c)}
     ><span class="root" aria-hidden="true">{d.root}</span>{#if d.acc}<span class="acc" aria-hidden="true">{d.acc}</span>{/if}{#if d.qual}<span
         class="qual"
+        class:raised={d.qual === '°' || d.qual === 'ø'}
         aria-hidden="true">{d.qual}</span
       >{/if}{#if d.sup}<sup aria-hidden="true">{d.sup}</sup>{/if}{#if d.bass}<span class="bass" aria-hidden="true">{d.bass}</span>{/if}</span
   >
@@ -35,6 +36,12 @@
   .qual {
     font-size: 0.8em;
     margin-left: 0.04em;
+  }
+  /* jazz convention: diminished and half-diminished signs sit high, like an exponent */
+  .qual.raised {
+    font-size: 0.6em;
+    vertical-align: 0.62em;
+    margin-left: 0.03em;
   }
   sup {
     font-size: 0.56em;

@@ -195,7 +195,7 @@
           <button onclick={backup}>Export backup</button>
           <button onclick={() => (importOpen = true)}>Restore backup…</button>
         </div>
-        <p class="fine">Your charts and practice history live only on this device. Export a backup now and then. <a href="https://github.com/sunfish-labs/shedwell/blob/main/CREDITS.md" target="_blank" rel="noreferrer">Credits &amp; licenses</a></p>
+        <p class="fine">Your charts and practice history live only on this device. Export a backup now and then. <a href="#/about">About, credits &amp; licenses</a></p>
       </section>
     {/if}
 
@@ -251,6 +251,7 @@
         <li class="empty">{playlist && !playlist.songIds.length ? 'This playlist is empty. Open a chart and use ⋯ → Add to playlist.' : 'No charts match.'}</li>
       {/each}
     </ul>
+    <footer class="foot"><a href="#/about">About Shedwell · sound credits &amp; licenses</a></footer>
   </main>
 
   {#if importOpen}
@@ -482,6 +483,14 @@
   .ord {
     display: flex;
     gap: 4px;
+  }
+  .foot {
+    text-align: center;
+    font-size: 12px;
+    padding: 24px 0 8px;
+  }
+  .foot a {
+    color: var(--muted);
   }
   .empty {
     padding: 20px 4px;

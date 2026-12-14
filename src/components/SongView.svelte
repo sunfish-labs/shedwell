@@ -39,13 +39,40 @@
     return null;
   });
 
-  let helpEl = $state<HTMLElement | null>(null);
+  // Below 900px chord help docks above the transport; track both heights so the chart can scroll clear of them.
+  let helpH = $state(0);
+  let transportH = $state(0);
+  $effect(() => {
+    void editing;
+    const el = document.querySelector('.songview .transport, .songview .editor');
+    if (!el) return;
+    const ro = new ResizeObserver(() => (transportH = (el as HTMLElement).offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  const docked = () => !matchMedia('(min-width: 900px)').matches;
+
   function onselect(sel: { a: number; b: number } | null, opts: { fromTap: boolean }) {
     app.selection = sel;
     helpOpen = true;
-    // On narrow screens the help sits under the chart: bring it into view after a tap.
-    if (opts.fromTap && !editing && !matchMedia('(min-width: 1100px)').matches)
-      requestAnimationFrame(() => helpEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    // Keep the tapped bar visible above the docked help panel.
+    if (opts.fromTap && sel && !editing && docked())
+      setTimeout(() => {
+        const cell = document.querySelector(`.chart [data-i="${sel.b}"]`);
+        if (!cell) return;
+        const over = cell.getBoundingClientRect().bottom - (innerHeight - transportH - helpH - 8);
+        if (over > 0) scrollBy({ top: over, behavior: 'smooth' });
+      }, 60);
+  }
+  function closeHelp() {
+    helpOpen = false;
+    if (!app.practice.loop) app.selection = null; // a lone highlighted bar with no help reads as a bug
+  }
+  function onkey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && !editing && !menu && app.selection) {
+      app.selection = null;
+      helpOpen = true;
+    }
   }
 
   function toggleEdit() {
@@ -97,6 +124,8 @@
   }
 </script>
 
+<svelte:window onkeydown={onkey} />
+
 <div class="songview" class:editing>
   <header class="top">
     <button class="back" onclick={() => go()} aria-label="Back to library">‹</button>
@@ -126,15 +155,17 @@
     </div>
   </header>
 
-  <main class:split={!editing && helpSyms.length > 0}>
+  <main class:split={!editing && helpSyms.length > 0} style:--help-h="{helpSyms.length ? helpH : 0}px" style:--transport-h="{transportH}px">
     <Chart song={shown} active={app.prefs.hideMarker ? -1 : app.play.measure} selection={app.selection} chordStyle={app.prefs.chordStyle} {onselect} />
     {#if !editing && helpSyms.length}
-      <aside class="help" bind:this={helpEl} aria-label="Chord help">
+      <aside class="help" bind:clientHeight={helpH} aria-label="Chord help">
         {#key helpSyms.join('|')}
-          <ChordHelp syms={helpSyms} next={nextSym} chordStyle={app.prefs.chordStyle} onclose={() => (helpOpen = false)} />
+          <ChordHelp syms={helpSyms} next={nextSym} chordStyle={app.prefs.chordStyle} onclose={closeHelp} />
         {/key}
       </aside>
-    {:else if !editing && app.prefs.showHelp}
+    {:else if !editing && app.selection && !helpOpen}
+      <p class="tip"><button class="show-help" onclick={() => (helpOpen = true)}>Show chord help</button> Esc clears the selection.</p>
+    {:else if !editing && app.prefs.showHelp && !app.selection}
       <p class="tip">Tap a bar for piano and guitar voicings and scale ideas. Drag across bars to select a range to loop.{app.prefs.instrument !== 'C' ? ` Showing the ${INSTRUMENTS[app.prefs.instrument].label} part.` : ''}</p>
     {/if}
   </main>
@@ -159,14 +190,35 @@
     margin: 0 auto;
     box-sizing: border-box;
   }
-  .help {
-    scroll-margin-bottom: 140px;
+  main {
+    padding-bottom: var(--help-h, 0px);
   }
-  @media (min-width: 1100px) {
+  @media (max-width: 899px) {
+    .help {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: var(--transport-h, 0px);
+      z-index: 18;
+      max-height: min(46dvh, 420px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+    }
+  }
+  .show-help {
+    margin-right: 6px;
+  }
+  @media (min-width: 900px) {
+    main {
+      padding-bottom: 0;
+    }
     main.split {
       max-width: 1400px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 400px;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
       gap: 8px;
       align-items: start;
     }

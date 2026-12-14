@@ -28,7 +28,7 @@ export const app = $state({
   songs: [] as Song[],
   playlists: [] as Playlist[],
   sessions: [] as PracticeSession[],
-  route: { view: 'library' as 'library' | 'song', id: '' },
+  route: { view: 'library' as 'library' | 'song' | 'about', id: '' },
   prefs: { chordStyle: 'jazz', instrument: 'C', theme: 'auto', hideMarker: false, showHelp: true } as Prefs,
   mixer: { piano: { vol: 0.8, mute: false }, bass: { vol: 0.9, mute: false }, drums: { vol: 0.75, mute: false }, master: 0.9 } as Mixer,
   practice: {
@@ -77,7 +77,7 @@ export function readRoute() {
     app.route = { view: 'song', id };
   } else {
     stop();
-    app.route = { view: 'library', id: '' };
+    app.route = { view: location.hash === '#/about' ? 'about' : 'library', id: '' };
   }
 }
 
