@@ -138,7 +138,10 @@ async function holdScreen(on: boolean) {
     return;
   }
   if (wakeLock || !nav.wakeLock || document.visibilityState !== 'visible') return;
-  wakeLock = await nav.wakeLock.request('screen').catch(() => null);
+  const lock = await nav.wakeLock.request('screen').catch(() => null);
+  // playback may have stopped while the request was pending
+  if (!app.play.playing || wakeLock) void lock?.release().catch(() => {});
+  else wakeLock = lock;
 }
 if (typeof document !== 'undefined')
   // the browser drops the lock when the page is hidden; take it again on return

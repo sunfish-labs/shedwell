@@ -138,7 +138,8 @@ describe('swing feel control', () => {
   };
   it('moves swung 8ths later for heavier and earlier for straighter feel', () => {
     expect(offbeats(0.06)).toBeGreaterThan(offbeats(0));
-    expect(offbeats(-0.12)).toBeLessThan(offbeats(0));
-    expect(offbeats(-0.12)).toBeCloseTo(0.5, 1);
+    expect(offbeats(-0.2)).toBeLessThan(offbeats(0));
+    expect(offbeats(-0.2)).toBeCloseTo(0.5, 2);
+    expect(offbeats(0.2)).toBeCloseTo(0.7, 2); // clamped
   });
 });

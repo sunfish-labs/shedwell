@@ -20,8 +20,8 @@ Your charts and practice history are stored on the device (IndexedDB). Use ⚙ �
 - Editor with a chord keypad for touch and a text bar for keyboards (Enter = next bar), copy/paste, undo.
 - Transpose to any key with correct spelling; show parts for B♭, E♭ and F instruments.
 - Playback in 8 styles (medium swing, up-tempo swing, ballad, bossa nova, samba, jazz waltz, funk, even 8ths):
-  walking bass, voice-led rootless piano voicings, drum grooves with fills.
-- Practice: tempo and tap tempo, count-in, choruses, loop a selection, tempo increase per chorus,
+  walking bass, voice-led rootless piano voicings, drum grooves with fills on a recorded jazz kit (brushes on ballads).
+- Practice: tempo and tap tempo, swing feel, count-in, choruses, loop a selection, tempo increase per chorus,
   key change per chorus or through all 12 keys, mixer, playing-bar highlight (can be hidden).
 - Chord help: piano and guitar diagrams and scale suggestions for every chord.
 - Library with search, tags, playlists, practice stats, backup export/import.
@@ -52,7 +52,7 @@ Project layout:
 | `src/lib/data/` | IndexedDB storage, seed charts, backup |
 | `src/lib/export/` | MIDI and MusicXML writers |
 | `src/components/` | Svelte UI |
-| `public/samples/` | piano and bass samples (see [CREDITS.md](CREDITS.md)) |
+| `public/samples/` | piano, bass and drum samples (see [CREDITS.md](CREDITS.md)); drums are rebuilt from their CC0 sources with `python3 -I scripts/build-drum-samples.py` (needs ffmpeg) |
 
 ### Add a playback style
 

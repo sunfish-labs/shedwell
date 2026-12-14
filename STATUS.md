@@ -26,14 +26,15 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   2,200 real shared charts kept outside the repo. Every seed chart round-trips unchanged. Export is also
   available as MIDI (3 tracks) and MusicXML. On the live site, both downloads were checked and a chart
   was exported to an HTML link and re-imported.
-- **Tests.** 117 unit tests (parser, transposer, irealb round trip, voice leading, arranger, scheduler timing,
+- **Tests.** 118 unit tests (parser, transposer, irealb round trip, voice leading, arranger, scheduler timing,
   exports, seed data). Type-check is clean.
 
 ## What's rough or unverified
 
 - **Nobody has listened to it yet.** Everything was checked by tests and headless browsers, not by ear.
-  The recorded kit's balance against piano and bass
-  was level-matched by measurement, not by ear.
+  The recorded kit was level-matched to the synth kit
+  by measurement (loudness of each hit's first 200 ms), not by ear; the ride and hats sit about 5 dB lower
+  than the synth's because their sharp peaks are capped. A listening pass should set the final drum levels.
 - **iOS audio unlock and silent-switch handling are written but untested on a real iPhone.** That code
   covers `navigator.audioSession`, the silent `<audio>` fallback and resuming in the tap. It needs a test
   with the ringer switch on silent.

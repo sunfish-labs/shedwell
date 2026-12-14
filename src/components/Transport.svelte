@@ -106,11 +106,11 @@
             }}
             disabled={STYLE_LIST.find((x) => x.id === song.style)?.feel !== 'swing'}
           >
-            <option value={-0.12}>Straight 8ths</option>
+            <option value={-0.2}>Straight 8ths</option>
             <option value={-0.05}>Lighter</option>
             <option value={0}>Style default</option>
             <option value={0.03}>Heavier</option>
-            <option value={0.06}>Hard triplet</option>
+            <option value={0.06}>Much heavier</option>
           </select></label
         >
         <label
@@ -182,7 +182,7 @@
         <span class="mute"></span>
         <label>Master <input type="range" min="0" max="1" step="0.01" bind:value={app.mixer.master} oninput={applyMixer} /></label>
       </div>
-      <p class="note">{app.play.samplesReady ? 'Sampled piano and bass loaded.' : 'Piano and bass start as synth voices and switch to samples once loaded.'}</p>
+      <p class="note">{app.play.samplesReady ? 'Recorded piano, bass and drums loaded.' : 'Piano, bass and drums start as synth voices and switch to recordings once loaded.'}</p>
     </div>
   {/if}
 

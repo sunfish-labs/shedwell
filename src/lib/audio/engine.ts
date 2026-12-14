@@ -242,6 +242,11 @@ export class AudioEngine {
       g.gain.value = hit ? hit.gain : Math.pow(ev.vel, 1.4);
       src.connect(g).connect(this.drumPan.get(voice) ?? this.bus.drums);
       src.start(time);
+      if (voice === 'brush') {
+        // a stir lasts its note length, so back-to-back stirs don't pile up at faster tempos
+        g.gain.setTargetAtTime(0, time + dur * 0.75, dur * 0.08);
+        src.stop(time + dur * 1.2);
+      }
       nodes = [src];
     } else nodes = (ev.inst === 'piano' ? this.piano : this.bass).play(ev.note, ev.vel, time, dur);
     for (const n of nodes) {
