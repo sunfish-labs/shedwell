@@ -211,7 +211,7 @@
       </select></label
     >
     <button class="icon" class:on={sheet === 'practice'} onclick={() => toggle('practice')} aria-expanded={sheet === 'practice'} aria-label="Practice and view settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round"><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L3.9 8.5l1.7-2.9 2.3.8 1.7-1z" /><circle cx="12" cy="12" r="3" /></svg>
     </button>
     <button class="icon" class:on={sheet === 'mixer'} onclick={() => toggle('mixer')} aria-expanded={sheet === 'mixer'} aria-label="Mixer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16" /><rect x="4" y="13" width="4" height="3" /><rect x="10" y="7" width="4" height="3" /><rect x="16" y="11" width="4" height="3" /></svg>
@@ -289,28 +289,33 @@
     width: 32px;
     font-size: 20px;
   }
+  /* the number sits on the same center line as − and +; "bpm" hangs below it */
   .val {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1;
+    position: relative;
     min-width: 44px;
     padding: 0 2px;
+    line-height: 42px;
   }
   .val strong {
     font-size: 17px;
+    font-variant-numeric: tabular-nums;
   }
   .val small {
-    font-size: 10px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3px;
+    line-height: 1;
+    font-size: 9px;
     color: var(--muted);
+    text-align: center;
   }
   .sel select {
     height: 42px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: var(--panel);
+    background-color: var(--panel);
     color: var(--ink);
-    padding: 0 6px;
     font-size: 15px;
     max-width: 100%;
   }
@@ -330,7 +335,7 @@
       flex-wrap: wrap;
     }
     .sel.key select {
-      width: 64px;
+      width: 72px;
     }
     .sel.style {
       order: 10;
@@ -436,7 +441,7 @@
     height: 38px;
     border-radius: 8px;
     border: 1px solid var(--line);
-    background: var(--panel);
+    background-color: var(--panel);
     color: var(--ink);
   }
   .row {
@@ -502,7 +507,7 @@
       width: 28px;
     }
     .sel.key select {
-      width: 62px;
+      width: 68px;
     }
   }
   @media (hover: none) {

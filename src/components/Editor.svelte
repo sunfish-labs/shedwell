@@ -534,9 +534,8 @@
     height: 36px;
     border-radius: 8px;
     border: 1px solid var(--line);
-    background: var(--panel);
+    background-color: var(--panel);
     color: var(--ink);
-    padding: 0 6px;
     font-size: 14px;
   }
   .inspector .wide {
