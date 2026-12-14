@@ -92,13 +92,23 @@ export interface Backup {
   songs: Song[];
   playlists: Playlist[];
   sessions: PracticeSession[];
+  soloProgress?: Record<string, { done: boolean; best: number | null; at: number }>;
 }
 
 export async function exportBackup(): Promise<Backup> {
-  return { app: 'shedwell', version: 1, exported: new Date().toISOString(), songs: await allSongs(), playlists: await allPlaylists(), sessions: await allSessions() };
+  return { app: 'shedwell', version: 1, exported: new Date().toISOString(), songs: await allSongs(), playlists: await allPlaylists(), sessions: await allSessions(), soloProgress: await getSetting('soloProgress', {}) };
 }
 
 const str = (x: unknown, max = 500): x is string => typeof x === 'string' && x.length <= max;
+const rate = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+
+/** Keep only the known, well-typed fields of an imported session's solo record. */
+function validSolo(s: unknown): PracticeSession['solo'] | undefined {
+  if (!s || typeof s !== 'object') return undefined;
+  const x = s as NonNullable<PracticeSession['solo']>;
+  if (!str(x.step, 20)) return undefined;
+  return { step: x.step, ...(str(x.lesson, 60) ? { lesson: x.lesson } : {}), hitRate: rate(x.hitRate), toneRate: rate(x.toneRate), timingMs: rate(x.timingMs), cents: rate(x.cents), passed: typeof x.passed === 'boolean' ? x.passed : null };
+}
 
 function validMeasure(m: unknown): m is Measure {
   if (!m || typeof m !== 'object') return false;
@@ -147,11 +157,21 @@ export async function importBackup(data: unknown): Promise<{ songs: number; play
       skipped++;
       continue;
     }
-    const { id, ...rest } = s;
+    const { id, solo, ...rest } = s;
+    const sv = validSolo(solo);
     // keep numeric ids so importing the same backup twice does not duplicate sessions
-    await tx.objectStore('sessions').put({ ...rest, ...(typeof id === 'number' ? { id } : {}), title: str(rest.title) ? rest.title : '', maxTempo: Number(rest.maxTempo) || 0, keys: Array.isArray(rest.keys) ? rest.keys.filter((k) => str(k, 4)) : [] });
+    await tx.objectStore('sessions').put({ ...rest, ...(typeof id === 'number' ? { id } : {}), title: str(rest.title) ? rest.title : '', maxTempo: Number(rest.maxTempo) || 0, keys: Array.isArray(rest.keys) ? rest.keys.filter((k) => str(k, 4)) : [], ...(sv ? { solo: sv } : {}) });
     res.sessions++;
   }
   await tx.done;
+  if (b.soloProgress && typeof b.soloProgress === 'object') {
+    const cur = await getSetting<NonNullable<Backup['soloProgress']>>('soloProgress', {});
+    for (const [k, v] of Object.entries(b.soloProgress)) {
+      if (!str(k, 60) || !v || typeof v !== 'object') continue;
+      const prev = cur[k];
+      cur[k] = { done: !!v.done || !!prev?.done, best: Math.max(rate(v.best) ?? 0, prev?.best ?? 0) || null, at: Math.max(Number(v.at) || 0, prev?.at ?? 0) };
+    }
+    await setSetting('soloProgress', cur);
+  }
   return { ...res, skipped };
 }

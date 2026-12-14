@@ -24,7 +24,8 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   beams, accidentals, rests and live note colouring, a 5-unit course with pass rules and saved progress.
   Microphone: YIN pitch detection and note segmentation are unit-tested (including a 41 Hz bass E and a weak
   fundamental); end to end in headless Chrome, a synthetic horn playing concert F was read as written G for tenor,
-  mapped to the right bars, scored (3 of 5 roots) and summarised when playback stopped.
+  mapped to the right bars, coloured notes green/red live, and was scored and summarised both on a manual stop
+  (3 of 5 roots) and when a lesson ran to its end. Lesson progress and solo sessions survive backup and restore.
 - **Chord help.** Piano and guitar diagrams and context-aware scale suggestions with audition buttons.
 - **Library.** 28 original charts, 2 playlists, search, tags, playlists you can make and reorder,
   per-chart practice stats, backup export/restore (validated on import).
@@ -40,6 +41,8 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
 - **Solo mic feedback has not met a real horn or room.** Thresholds (clarity 0.75, noise gate, 2-frame note
   confirmation) come from synthetic tests. Timing reads late until **Calibrate timing** is run, since browser
   input/output latency estimates are rough. Without headphones the mic also hears the band.
+  The timing offset figure and the calibration routine have not been checked against a known offset.
+  iOS Safari microphone behaviour is untested.
 - **Solo lines are generated, not composed.** The 23 licks are original; the rest follows rules. A player should
   review the lines by ear, especially enclosure spellings in sharp keys.
 

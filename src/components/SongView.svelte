@@ -4,7 +4,7 @@
   import SoloPanel from './SoloPanel.svelte';
   import Transport from './Transport.svelte';
   import Editor from './Editor.svelte';
-  import { app, go, playSettings, removeSong, restartIfPlaying, saveSong, savePlaylist, stop, toast } from '../lib/state.svelte';
+  import { app, go, playSettings, removeSong, restartIfPlaying, saveSong, savePlaylist, stop, stopListening, toast } from '../lib/state.svelte';
   import { learner } from '../lib/solo/learners';
   import { forInstrument, keyShift, transposeSong, INSTRUMENTS } from '../lib/music/transpose';
   import { resolveSlots, uid, type Song } from '../lib/music/song';
@@ -83,7 +83,10 @@
     if (app.solo.on) {
       // show the chart in the soloist's transposition
       app.prefs.instrument = learner(app.solo.learner).inst;
-    } else app.solo.lesson = '';
+    } else {
+      app.solo.lesson = '';
+      stopListening();
+    }
     restartIfPlaying(song);
   }
 

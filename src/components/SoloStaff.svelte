@@ -34,7 +34,7 @@
   const ys = $derived(visible.map(({ n }) => y(n.step)));
   const top = $derived(Math.min(14, ...ys.map((v) => v - 40)));
   const namesY = $derived(Math.max(104, ...ys.map((v) => v + 24)));
-  const height = $derived((names && !hidden ? namesY + 8 : Math.max(98, ...ys.map((v) => v + 14))) - top);
+  const height = $derived((names && !hidden ? namesY + 8 : Math.max(102, ...ys.map((v) => v + 14))) - top);
 
   const ledgers = (step: number) => {
     const out: number[] = [];
@@ -122,9 +122,9 @@
       <text class="chord" x={xAt(bi, c.t - b.t) - 4} y={top + 14}>{ch ? displayString(ch, chordStyle) : c.sym}</text>
     {/each}
     {#if respond[bi]}
-      <text class="turn" x={barX(bi) + BAR_W / 2} y="35">{respond[bi - 1] ? '' : 'Your turn'}</text>
+      <text class="turn" x={barX(bi) + BAR_W / 2} y="97">{respond[bi - 1] ? '' : 'Your turn'}</text>
     {:else if hidden}
-      {#if k === 0}<text class="turn" x={barX(bi) + BAR_W / 2} y="35">from memory</text>{/if}
+      {#if k === 0}<text class="turn" x={barX(bi) + BAR_W / 2} y="97">from memory</text>{/if}
     {:else}
       {#each rests(bi) as r (r.pos)}
         {@const x = xAt(bi, r.pos) + 2}

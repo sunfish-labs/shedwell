@@ -105,11 +105,13 @@ export function readRoute() {
       app.transpose = 0;
       app.selection = null;
       app.soloRun.summary = null;
+      stopListening();
       if (app.solo.lesson && lessonById(app.solo.lesson)?.song !== id) app.solo.lesson = '';
     }
     app.route = { view: 'song', id };
   } else {
     stop();
+    stopListening();
     app.route = { view: location.hash === '#/about' ? 'about' : location.hash === '#/learn' ? 'learn' : 'library', id: '' };
   }
 }
@@ -157,6 +159,7 @@ export async function reloadAll() {
   app.songs = await store.allSongs();
   app.playlists = await store.allPlaylists();
   app.sessions = await store.allSessions();
+  app.progress = await store.getSetting('soloProgress', {});
 }
 
 // ---------- playback ----------
@@ -237,6 +240,7 @@ export async function play(song: Song) {
   await player.start(song, settings);
   app.soloRun = { heard: [], settings: settings.solo ? settings : null, songId: song.id, summary: null, passed: null };
   lineCache.clear();
+  app.play.bar = -1;
   app.play.playing = true;
   void holdScreen(true);
   session = { songId: song.id, title: song.title, start: Date.now(), maxTempo: 0, keys: new Set() };
@@ -273,6 +277,7 @@ export function stop() {
   const solo = wasPlaying ? finishSolo(at) : null;
   void holdScreen(false);
   app.play.measure = -1;
+  app.play.bar = -1;
   app.play.countIn = false;
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   if (session) {
@@ -362,13 +367,15 @@ function onHeard(n: { on: number; off: number; midi: number; cents: number }) {
   run.heard = heard;
 }
 
+export function stopListening() {
+  if (!app.listen.on) return;
+  mic?.stop();
+  app.listen = { ...app.listen, on: false, level: 0, midi: null };
+}
+
 /** Start or stop listening through the microphone. */
 export async function toggleListen() {
-  if (app.listen.on) {
-    mic?.stop();
-    app.listen = { ...app.listen, on: false, level: 0, midi: null };
-    return;
-  }
+  if (app.listen.on) return stopListening();
   const e = getEngine();
   await e.unlock();
   mic ??= new Mic(e.ctx, () => e.latency);

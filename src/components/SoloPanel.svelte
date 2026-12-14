@@ -1,6 +1,6 @@
 <script lang="ts">
   import SoloStaff from './SoloStaff.svelte';
-  import { app, calibrate, markLessonDone, restartIfPlaying, runLine, saveSolo, savePrefs, startLesson, toggleListen } from '../lib/state.svelte';
+  import { app, calibrate, markLessonDone, restartIfPlaying, runLine, saveSolo, savePrefs, startLesson, stopListening, toggleListen } from '../lib/state.svelte';
   import { LEARNERS, learner } from '../lib/solo/learners';
   import { STEPS, type Stage, type StepId } from '../lib/solo/lines';
   import { scoreChorus } from '../lib/solo/score';
@@ -49,6 +49,11 @@
     if (k === 'learner') {
       app.prefs.instrument = learner(v as string).inst;
       void savePrefs();
+      // the pitch range (and window size) depends on the instrument
+      if (app.listen.on) {
+        stopListening();
+        void toggleListen();
+      }
     }
     if (k !== 'stage') app.solo.lesson = '';
     void saveSolo();
