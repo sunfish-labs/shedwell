@@ -315,9 +315,11 @@ export async function record(song: Song) {
   const e = getEngine();
   await e.unlock();
   recorder ??= new Recorder(e.ctx, e.out);
+  e.capture(true);
   try {
     await recorder.start(e.latency + app.solo.latencyMs / 1000);
   } catch (err) {
+    e.capture(false);
     return toast((err as Error).name === 'NotAllowedError' ? 'Microphone access was blocked. Allow it in your browser’s site settings to record.' : `Can’t record: ${(err as Error).message}`);
   }
   take = { songId: song.id, title: song.title, start: Date.now(), tempo: song.tempo, key: keyShift(song.key, app.transpose).key, style: song.style };
@@ -330,6 +332,7 @@ async function finishTake() {
   const t = take;
   take = null;
   const blob = await recorder?.stop();
+  getEngine().capture(false);
   if (!t || !blob) return;
   const seconds = Math.round((Date.now() - t.start) / 1000);
   if (seconds < 2) return;
@@ -415,6 +418,7 @@ function onHeard(n: { on: number; off: number; midi: number; cents: number }) {
 export function stopListening() {
   if (!app.listen.on) return;
   mic?.stop();
+  getEngine().capture(false);
   app.listen = { ...app.listen, on: false, level: 0, midi: null };
 }
 
@@ -425,6 +429,7 @@ export async function toggleListen() {
   await e.unlock();
   mic ??= new Mic(e.ctx, () => e.latency);
   const L = learner(app.solo.learner);
+  e.capture(true);
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser has no microphone access.');
     await mic.start(midiToFreq(L.range[0] - 2), midiToFreq(L.range[1] + 4), app.solo.latencyMs, {
@@ -436,6 +441,7 @@ export async function toggleListen() {
     });
     app.listen = { ...app.listen, on: true, error: '' };
   } catch (err) {
+    e.capture(false);
     const name = (err as Error).name;
     app.listen.error =
       name === 'NotAllowedError' ? 'Microphone access was blocked. Allow it in your browser’s site settings to get feedback.' : `Microphone not available: ${(err as Error).message}`;

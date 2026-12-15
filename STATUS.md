@@ -45,8 +45,8 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
   iOS Safari microphone behaviour is untested.
 - **Recording is checked only with a synthetic mic in desktop Chrome**, which confirmed save, playback, Save WAV, delete and the
   database upgrade from version 1. The band/mic alignment uses the same latency maths as the solo mic but hasn't been measured
-  on a real take. The band/horn balance is fixed (band at 0.7, mic raw). iOS Safari recording (AAC, and the audio
-  route change when the mic opens) is untested.
+  on a real take. The band/horn balance is fixed (band at 0.7, mic raw). iOS Safari playback and recording were checked on the iOS 26 simulator (Safari); a real iPhone with the ringer
+  on silent, and whether output gets quieter while the mic is open, are still untested. Android is untested.
 - **Solo lines are generated, not composed.** The 23 licks are original; the rest follows rules. A player should
   review the lines by ear, especially enclosure spellings in sharp keys.
 

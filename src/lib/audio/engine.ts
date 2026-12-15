@@ -219,7 +219,7 @@ export class AudioEngine {
   async unlock(): Promise<void> {
     const nav = navigator as Navigator & { audioSession?: { type: string } };
     // Safari 16.4+: play through the ring/silent switch like a music app
-    if (nav.audioSession) nav.audioSession.type = 'playback';
+    if (nav.audioSession) this.applySession();
     else if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document && !this.silentEl) {
       this.silentEl = new Audio(silentWav());
       this.silentEl.loop = true;
@@ -306,6 +306,18 @@ export class AudioEngine {
     const t = this.ctx.currentTime;
     for (const k of ['piano', 'bass', 'drums', 'lead'] as Inst[]) this.bus[k].gain.setTargetAtTime(this.muted[k] ? 0 : this.volume[k], t, 0.02);
     this.master.gain.setTargetAtTime(this.volume.master, t, 0.02);
+  }
+
+  private captures = 0;
+  /** Call with true before opening the mic and false after closing it. iOS refuses the mic under the 'playback'
+   * session (which plays through the silent switch), so a capture switches to 'play-and-record' until the last one ends. */
+  capture(on: boolean) {
+    this.captures = Math.max(0, this.captures + (on ? 1 : -1));
+    this.applySession();
+  }
+  private applySession() {
+    const s = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (s) s.type = this.captures ? 'play-and-record' : 'playback';
   }
 
   /** Seconds between scheduling a sound and hearing it. */

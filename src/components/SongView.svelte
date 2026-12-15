@@ -155,7 +155,7 @@
     {#if !editing}<button class="solo-btn" class:on={app.solo.on} onclick={toggleSolo} aria-pressed={app.solo.on}>Solo</button>{/if}
     <button class="edit" class:on={editing} onclick={toggleEdit} aria-pressed={editing}>{editing ? 'Done' : 'Edit'}</button>
     <div class="menuwrap">
-      <button class="more" onclick={() => (menu = !menu)} aria-expanded={menu} aria-haspopup="menu" aria-label="More actions">⋯</button>
+      <button class="more" onclick={() => (menu = !menu)} aria-expanded={menu} aria-haspopup="menu" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
       {#if menu}
         <div class="menu" role="menu">
           <button role="menuitem" onclick={shareLink}>Copy irealb:// link</button>
@@ -323,7 +323,13 @@
   .more {
     width: 44px;
     padding: 0;
-    font-size: 20px;
+    display: grid;
+    place-items: center;
+  }
+  .more svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
   }
   .menuwrap {
     position: relative;
