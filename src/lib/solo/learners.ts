@@ -11,10 +11,10 @@ export interface Learner {
 }
 
 export const LEARNERS = {
-  alto: { label: 'Alto sax', inst: 'Eb', octave: 1, clef: 'treble', range: [49, 80], lead: 'sax' },
+  alto: { label: 'Alto sax', inst: 'Eb', octave: 0, clef: 'treble', range: [49, 80], lead: 'sax' },
   tenor: { label: 'Tenor sax', inst: 'Bb', octave: 1, clef: 'treble', range: [44, 75], lead: 'sax' },
   soprano: { label: 'Soprano sax', inst: 'Bb', octave: 0, clef: 'treble', range: [56, 87], lead: 'sax' },
-  bari: { label: 'Baritone sax', inst: 'Eb', octave: 2, clef: 'treble', range: [37, 68], lead: 'sax' },
+  bari: { label: 'Baritone sax', inst: 'Eb', octave: 1, clef: 'treble', range: [37, 68], lead: 'sax' },
   trumpet: { label: 'Trumpet', inst: 'Bb', octave: 0, clef: 'treble', range: [52, 82], lead: 'sax' },
   clarinet: { label: 'Clarinet', inst: 'Bb', octave: 0, clef: 'treble', range: [50, 84], lead: 'sax' },
   flute: { label: 'Flute', inst: 'C', octave: 0, clef: 'treble', range: [60, 91], lead: 'sax' },

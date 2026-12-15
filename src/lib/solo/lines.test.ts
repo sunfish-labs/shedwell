@@ -149,8 +149,9 @@ describe('spelling', () => {
 });
 
 import { writtenLine, staffStep } from './written';
+import { writtenOffset } from './learners';
 describe('written parts', () => {
-  it('tenor reads a major ninth up, alto a major sixth plus an octave, bass an octave up', () => {
+  it('tenor reads a major ninth up, alto a major sixth, bari a sixth plus an octave, bass an octave up', () => {
     const ln = line('roots');
     const first = ln.notes[0]; // concert F
     const tenor = writtenLine(ln, LEARNERS.tenor);
@@ -158,11 +159,17 @@ describe('written parts', () => {
     expect(tenor.key).toBe('G');
     expect(tenor.chords[0].sym).toBe('G7');
     const alto = writtenLine(line('roots', blues, 'alto'), LEARNERS.alto);
-    expect(alto.notes[0].wName).toBe('D');
+    expect(alto.notes[0]).toMatchObject({ wName: 'D', wMidi: alto.notes[0].midi + 9 });
     expect(alto.chords[0].sym).toBe('D7');
     const bass = writtenLine(line('roots', blues, 'bass'), LEARNERS.bass);
     expect(bass.notes[0].wMidi - bass.notes[0].midi).toBe(12);
     expect(bass.chords[0].sym).toBe('F7');
+  });
+  it('every sax reads the same written range, low B♭3 to palm-key F6', () => {
+    for (const id of ['alto', 'tenor', 'soprano', 'bari'] as const) {
+      const l = LEARNERS[id], off = writtenOffset(l);
+      expect([l.range[0] + off, l.range[1] + off], id).toEqual([58, 89]);
+    }
   });
   it('staff steps follow the spelling, not just the pitch', () => {
     expect(staffStep('C', 60).step).toBe(28);
