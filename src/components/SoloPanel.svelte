@@ -117,6 +117,24 @@
   {/if}
   {#if line?.rule}<p class="rule" aria-live="polite">Chorus {chorus + 1} rule: <strong>{line.rule.text}</strong></p>{/if}
 
+  <!-- above the staff so it is in view: students missed it below the fold -->
+  <div class="mic">
+    <button class="listen" class:on={app.listen.on} aria-pressed={app.listen.on} onclick={toggleListen}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+      {app.listen.on ? 'Listening' : 'Listen'}
+    </button>
+    {#if app.listen.on}
+      <span class="meter" aria-hidden="true"><i style:width="{Math.round(app.listen.level * 100)}%"></i></span>
+      <span class="tuner" aria-live="off">
+        {#if heardName}<b>{heardName.name}</b> <span class:sharp={heardName.cents > 10} class:flat={heardName.cents < -10}>{heardName.cents > 0 ? '+' : ''}{heardName.cents}¢</span>{:else}–{/if}
+      </span>
+      <button class="small" onclick={calibrate} disabled={app.listen.calibrating}>{app.listen.calibrating ? 'Play on each click…' : 'Calibrate'}</button>
+    {:else}
+      <span class="hint">Feedback on notes, timing and tuning. Wear headphones. Nothing is recorded or sent.</span>
+    {/if}
+  </div>
+  {#if app.listen.error}<p class="err" role="alert">{app.listen.error}</p>{/if}
+
   {#if line && written && (line.notes.length || line.rule === null || app.solo.callResponse)}
     <div class="staffs">
       {#each [row, row + 1].filter((r) => r < rows) as r (r)}
@@ -152,22 +170,6 @@
     </p>
   {/if}
 
-  <div class="mic">
-    <button class="listen" class:on={app.listen.on} aria-pressed={app.listen.on} onclick={toggleListen}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-      {app.listen.on ? 'Listening' : 'Listen'}
-    </button>
-    {#if app.listen.on}
-      <span class="meter" aria-hidden="true"><i style:width="{Math.round(app.listen.level * 100)}%"></i></span>
-      <span class="tuner" aria-live="off">
-        {#if heardName}<b>{heardName.name}</b> <span class:sharp={heardName.cents > 10} class:flat={heardName.cents < -10}>{heardName.cents > 0 ? '+' : ''}{heardName.cents}¢</span>{:else}–{/if}
-      </span>
-      <button class="small" onclick={calibrate} disabled={app.listen.calibrating}>{app.listen.calibrating ? 'Play on each click…' : 'Calibrate'}</button>
-    {:else}
-      <span class="hint">Feedback on notes, timing and tuning. Wear headphones. Nothing is recorded or sent.</span>
-    {/if}
-  </div>
-  {#if app.listen.error}<p class="err" role="alert">{app.listen.error}</p>{/if}
 
   {#if sum}
     <div class="results" aria-live="polite">
