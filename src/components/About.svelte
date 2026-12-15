@@ -41,7 +41,9 @@
     <p>The charts that come with Shedwell were written for it: generic blues, ii–V–I and turnaround drills, and modal vamps. Charts you import stay on your device; only import charts you have the right to use.</p>
     <p class="note">Shedwell reads and writes the <code>irealb://</code> chart-link format so you can move your own charts between apps. It is not affiliated with any other app that uses this format.</p>
 
-    <p><a class="block" href="https://github.com/sunfish-labs/shedwell" target="_blank" rel="noreferrer">Source code and full credits</a></p>
+    <h2>Feedback</h2>
+    <p>Found a bug or want a feature? <a href="https://github.com/sunfish-labs/shedwell/issues/new" target="_blank" rel="noreferrer">Open an issue on GitHub</a>. Shedwell collects no analytics, so this is the only way problems get reported.</p>
+    <p><a class="block" href="https://github.com/sunfish-labs/shedwell" target="_blank" rel="noreferrer">Source code (MIT license) and full credits</a></p>
   </main>
 </div>
 

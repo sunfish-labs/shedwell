@@ -79,6 +79,13 @@ scripts/deploy-pages.sh
 It runs the tests, builds with `BASE=/<repo>/`, and force-pushes `dist/` to the `gh-pages` branch.
 Enable Pages once for the repo with source *gh-pages / (root)*.
 
+**Inside another site, under `/shedwell/`:** build with that base and copy `dist/` into the site's `shedwell/` folder.
+Routing uses `#` URLs, so the host needs no rewrite rules; the service worker stays scoped to `/shedwell/`.
+
+```bash
+BASE=/shedwell/ npm run build
+```
+
 **Netlify / Vercel / Cloudflare Pages:** build command `npm run build`, output `dist`, no `BASE` needed at a domain root.
 Serve over HTTPS (service workers and installation need it).
 
@@ -88,4 +95,8 @@ See [NATIVE_PLAN.md](NATIVE_PLAN.md) for wrapping Shedwell with Capacitor (iOS/A
 
 ## Licenses
 
-Sample and library credits are in [CREDITS.md](CREDITS.md).
+Code and bundled charts: [MIT](LICENSE). Sample and library credits are in [CREDITS.md](CREDITS.md).
+
+## Feedback
+
+Bugs and ideas: [open an issue](https://github.com/sunfish-labs/shedwell/issues/new).

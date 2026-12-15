@@ -258,7 +258,7 @@
         <li class="empty">{playlist && !playlist.songIds.length ? 'This playlist is empty. Open a chart and use ⋯ → Add to playlist.' : 'No charts match.'}</li>
       {/each}
     </ul>
-    <footer class="foot"><a href="#/about">About Shedwell · sound credits &amp; licenses</a></footer>
+    <footer class="foot"><a href="#/about">About Shedwell · credits &amp; licenses</a> · <a href="https://github.com/sunfish-labs/shedwell/issues/new" target="_blank" rel="noreferrer">Send feedback</a></footer>
   </main>
 
   {#if importOpen}
