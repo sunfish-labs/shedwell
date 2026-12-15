@@ -63,9 +63,6 @@ Live: https://sunfish-labs.github.io/shedwell/ · Source: https://github.com/sun
 - **The PWA stops playing when the phone locks.** This is a platform limit. Fixing it is the main reason
   for the native wrapper (see NATIVE_PLAN.md).
 - **No in-app help or onboarding** beyond the one-line tips.
-- **Public commit identity.** Commits in the public repo carry the git name and email configured on this
-  machine for the GitHub account that owns the repo. If you would rather show a GitHub noreply address,
-  rewrite the history now while the repo is new.
 
 ## Next 10 tasks
 
