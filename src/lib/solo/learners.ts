@@ -27,6 +27,11 @@ export type LearnerId = keyof typeof LEARNERS;
 
 export const learner = (id: string): Learner => LEARNERS[id as LearnerId] ?? LEARNERS.tenor;
 
+const USUAL: Partial<Record<Instrument, LearnerId>> = { C: 'treble', Bb: 'tenor', Eb: 'alto' };
+/** The learner to use once the chart's instrument changes: keep the current one if it reads that part, else the usual player. F has no learner, so it keeps the current one. */
+export const learnerFor = (inst: Instrument, current: string): string =>
+  learner(current).inst === inst ? current : (USUAL[inst] ?? current);
+
 /** Semitones from concert pitch to written pitch. */
 export const writtenOffset = (l: Learner) => INSTRUMENTS[l.inst].semis + 12 * l.octave;
 

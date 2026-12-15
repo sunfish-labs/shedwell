@@ -1,6 +1,6 @@
 <script lang="ts">
   import { LESSONS } from '../lib/solo/course';
-  import { app, go, reloadAll, removePlaylist, savePlaylist, savePrefs, saveSong, toast } from '../lib/state.svelte';
+  import { app, go, reloadAll, removePlaylist, savePlaylist, savePrefs, saveSong, setInstrument, toast } from '../lib/state.svelte';
   import { getStyle } from '../lib/audio/styles';
   import { importIreal, exportIreal } from '../lib/music/ireal';
   import { parseChartText } from '../lib/music/chartText';
@@ -175,7 +175,7 @@
     {#if settingsOpen}
       <section class="panel" aria-label="Settings">
         <label>Instrument
-          <select value={app.prefs.instrument} onchange={(e) => setPref('instrument', e.currentTarget.value as Instrument)}>
+          <select value={app.prefs.instrument} onchange={(e) => setInstrument(e.currentTarget.value as Instrument)}>
             {#each Object.entries(INSTRUMENTS) as [k, v] (k)}<option value={k}>{v.label}</option>{/each}
           </select>
         </label>

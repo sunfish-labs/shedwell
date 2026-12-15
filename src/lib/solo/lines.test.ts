@@ -231,3 +231,12 @@ describe('scales step', () => {
     expect(ln.scales[0].names).toEqual(['F', 'G', 'A', 'C', 'D']);
   });
 });
+
+import { learnerFor } from './learners';
+it('keeps the solo learner on the chart instrument', () => {
+  expect(learnerFor('Eb', 'tenor')).toBe('alto');
+  expect(learnerFor('Eb', 'bari')).toBe('bari');
+  expect(learnerFor('C', 'bass')).toBe('bass');
+  expect(learnerFor('Bb', 'alto')).toBe('tenor');
+  expect(learnerFor('F', 'trumpet')).toBe('trumpet');
+});

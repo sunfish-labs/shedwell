@@ -1,7 +1,7 @@
 // App-wide reactive state (Svelte 5 runes) and the actions that change it.
 import { getEngine } from './audio/engine';
 import { Player, soloLineFor, type PlaySettings } from './audio/player';
-import { learner } from './solo/learners';
+import { learner, learnerFor } from './solo/learners';
 import type { ScaleChoice, SoloLine, Stage, StepId } from './solo/lines';
 import { Mic, median } from './solo/mic';
 import { Recorder, canRecord } from './audio/recorder';
@@ -122,6 +122,16 @@ export function readRoute() {
 export const go = (id?: string) => (location.hash = id ? `#/song/${encodeURIComponent(id)}` : '#/');
 
 export const savePrefs = () => store.setSetting('prefs', app.prefs);
+/** Set the chart instrument and keep the solo learner on the same part, so the staff and the chart agree. */
+export function setInstrument(inst: Instrument) {
+  app.prefs.instrument = inst;
+  void savePrefs();
+  const fit = learnerFor(inst, app.solo.learner);
+  if (fit !== app.solo.learner) {
+    app.solo.learner = fit;
+    void saveSolo();
+  }
+}
 export const savePractice = () => store.setSetting('practice', app.practice);
 export const saveSolo = () => {
   const { on: _on, lesson: _lesson, ...prefs } = app.solo;

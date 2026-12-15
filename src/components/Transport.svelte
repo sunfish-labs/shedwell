@@ -3,7 +3,7 @@
   import { parseKey, mod, pitchClass } from '../lib/music/notes';
   import { keyShift, INSTRUMENTS, type Instrument } from '../lib/music/transpose';
   import { beatsOf, meters, type Song } from '../lib/music/song';
-  import { app, applyMixer, record, restartIfPlaying, saveSong, savePractice, savePrefs, togglePlay } from '../lib/state.svelte';
+  import { app, applyMixer, record, restartIfPlaying, saveSong, savePractice, savePrefs, setInstrument, togglePlay } from '../lib/state.svelte';
   import { deleteTake, takesFor, type Take } from '../lib/data/db';
   import { getEngine } from '../lib/audio/engine';
   import { toWav } from '../lib/export/wav';
@@ -186,7 +186,7 @@
       <div class="opts">
         <label
           >Instrument
-          <select bind:value={app.prefs.instrument} onchange={savePrefs}>
+          <select value={app.prefs.instrument} onchange={(e) => setInstrument(e.currentTarget.value as Instrument)}>
             {#each Object.entries(INSTRUMENTS) as [k, v] (k)}<option value={k as Instrument}>{v.label}</option>{/each}
           </select></label
         >
